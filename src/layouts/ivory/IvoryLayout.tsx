@@ -22,7 +22,7 @@ import Research from "./sections/Research";
 import Services from "./sections/Services";
 import Skills from "./sections/Skills";
 import Work from "./sections/Work";
-import { useReveal } from "./useReveal";
+import { useReveal } from "../../hooks/useReveal";
 
 /** Ivory: warm paper, serif display, terracotta accent. Content comes from src/data/. */
 function IvoryLayout() {
