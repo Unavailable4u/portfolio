@@ -31,7 +31,7 @@ export const projects: ProjectItem[] = [
     links: [
       { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/MiniMe" },
       { kind: "video", label: "Chat tab film", url: "https://youtu.be/4fNrtf8CX_o" },
-      { kind: "docs", label: "Atlas", url: "https://minimebook.vercel.app" },
+      
       {
         kind: "mail",
         label: "Request demo access",
