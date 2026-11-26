@@ -40,9 +40,11 @@ export interface ExperienceItem {
   dateRange: string;
   current?: boolean;
   bullets: string[];
+  /** Extra proof links (certificate, project, public page) shown in the CVs. */
+  links?: LinkItem[];
 }
 
-export type ProjectLinkKind = "github" | "live" | "docs" | "paper" | "mail";
+export type ProjectLinkKind = "github" | "live" | "docs" | "video" | "paper" | "mail";
 
 export interface ProjectLink {
   kind: ProjectLinkKind;
@@ -82,6 +84,8 @@ export interface ProjectItem {
   /** Research projects are listed in the Research section instead of the project grid. */
   category?: "research";
   status?: ProjectStatus;
+  /** Short status line for ongoing research, e.g. "Preprint in draft". */
+  statusNote?: string;
   stats?: ProjectStat[];
   /** Honest context such as team attribution. */
   note?: string;
@@ -106,6 +110,7 @@ export interface EducationItem {
   institution: string;
   location: string;
   dateRange: string;
+  url?: string;
 }
 
 export type CertificationCategory = "credential" | "competition";

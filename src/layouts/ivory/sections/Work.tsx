@@ -3,12 +3,12 @@ import type { ProjectItem } from "../../../types";
 import {
   blurbOf,
   countWord,
+  extraLinks,
   featuredProjects,
   linkProps,
   otherProjects,
   primaryLink,
   projectImage,
-  secondaryLink,
   stackOf,
   statusView,
   titleOf,
@@ -18,7 +18,7 @@ function FeaturedCard({ project, index }: { project: ProjectItem; index: number 
   const title = titleOf(project);
   const image = projectImage(project, "card");
   const primary = primaryLink(project);
-  const secondary = secondaryLink(project);
+  const extras = extraLinks(project);
 
   return (
     <article className={`fcard rv${index > 0 ? ` d${index}` : ""}`}>
@@ -43,14 +43,17 @@ function FeaturedCard({ project, index }: { project: ProjectItem; index: number 
           </a>
         )}
       </div>
-      <p className="stack">
-        {stackOf(project)}
-        {secondary && (
-          <a href={secondary.url} {...linkProps(secondary.url)}>
-            {secondary.label}
-          </a>
-        )}
-      </p>
+      {extras.length > 0 && (
+        <p className="flinks">
+          {extras.map((link) => (
+            <a key={link.url} href={link.url} {...linkProps(link.url)}>
+              {link.label}
+            </a>
+          ))}
+        </p>
+      )}
+      {project.note && <p className="fnote">{project.note}</p>}
+      <p className="stack">{stackOf(project)}</p>
     </article>
   );
 }
@@ -58,7 +61,7 @@ function FeaturedCard({ project, index }: { project: ProjectItem; index: number 
 function ProjectRow({ project }: { project: ProjectItem }) {
   const title = titleOf(project);
   const image = projectImage(project, "row");
-  const link = primaryLink(project);
+  const links = (project.links ?? []).slice(0, 3);
   const status = project.status ? statusView[project.status] : undefined;
 
   return (
@@ -75,16 +78,17 @@ function ProjectRow({ project }: { project: ProjectItem }) {
       <div>
         <h4>{title}</h4>
         <p className="d">{blurbOf(project)}</p>
+        {project.note && <p className="note">{project.note}</p>}
       </div>
       <p className="stk">{stackOf(project)}</p>
       <span className="st-c">{status && <span className={`status ${status.tone}`}>{status.label}</span>}</span>
-      {link ? (
-        <a className="lk" href={link.url} {...linkProps(link.url)}>
-          {link.label} →
-        </a>
-      ) : (
-        <span />
-      )}
+      <span className="lks">
+        {links.map((link) => (
+          <a key={link.url} className="lk" href={link.url} {...linkProps(link.url)}>
+            {link.label} →
+          </a>
+        ))}
+      </span>
     </div>
   );
 }

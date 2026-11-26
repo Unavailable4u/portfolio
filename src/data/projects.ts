@@ -16,9 +16,9 @@ export const projects: ProjectItem[] = [
     status: "active",
     stats: [
       { value: "70+", label: "agent modules" },
-      { value: "549", label: "commits" },
+      { value: "600+", label: "commits" },
       { value: "4,400+", label: "tests" },
-      { value: "174", label: "API routes" },
+      { value: "184", label: "API routes" },
     ],
     bullets: [
       "Backend of 70+ specialist agent modules on FastAPI, driven by a tiered execution orchestrator that classifies each task by complexity before dispatching it.",
@@ -30,6 +30,8 @@ export const projects: ProjectItem[] = [
     tags: ["Python", "FastAPI", "Next.js", "PostgreSQL", "Redis", "LLM agents"],
     links: [
       { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/MiniMe" },
+      { kind: "video", label: "Chat tab film", url: "https://youtu.be/4fNrtf8CX_o" },
+      { kind: "docs", label: "Atlas", url: "https://minimebook.vercel.app" },
       {
         kind: "mail",
         label: "Request demo access",
@@ -39,6 +41,7 @@ export const projects: ProjectItem[] = [
     media: {
       thumbnail: "/projects/minime/logo.svg",
       thumbnailFit: "contain",
+      video: "https://youtu.be/4fNrtf8CX_o",
       screenshots: [
         "/projects/minime/landing.webp",
         "/projects/minime/login.webp",
@@ -56,6 +59,7 @@ export const projects: ProjectItem[] = [
     stack: "Python, Docker, SQLite, Groq API",
     category: "research",
     status: "research",
+    statusNote: "Preprint in draft",
     stats: [
       { value: "6", label: "admission gates" },
       { value: "194", label: "tests" },
@@ -89,8 +93,10 @@ export const projects: ProjectItem[] = [
     links: [
       { kind: "github", label: "App", url: "https://github.com/shaikh-dotcom/Maa42" },
       { kind: "github", label: "MaterniBot backend", url: "https://github.com/shaikh-dotcom/maternibot" },
+      { kind: "video", label: "Watch demo", url: "/projects/medsophia/demo.mp4" },
     ],
     media: {
+      thumbnail: "/projects/medsophia/thumb.webp",
       video: "/projects/medsophia/demo.mp4",
     },
   },
@@ -123,15 +129,113 @@ export const projects: ProjectItem[] = [
   {
     id: "spherex-blink",
     title: "SPHEREx Blink",
-    summary: "A blink comparator for NASA SPHEREx images, with a data pipeline for pulling cutouts of a target region.",
+    summary:
+      "A browser blink comparator for NASA SPHEREx images, built for the NASA Space Apps 2026 challenge Planet X and SPHEREx.",
     stack: "Python, astropy, astroquery, JavaScript",
-    status: "in-progress",
-    bullets: [
-      "Queries NASA/IPAC IRSA for SPHEREx observations around a sky position, groups them into epochs and bandpasses, and downloads FITS cutouts.",
-      "Browser viewer for blinking between epochs is under construction.",
+    status: "completed",
+    note: "Team project with co-founder Shaikh Md Abu Ahad, shipped under Next Inc. for NASA Space Apps 2026.",
+    stats: [
+      { value: "20", label: "real sky fields" },
+      { value: "219", label: "frames" },
+      { value: "148 / 150", label: "known-asteroid frames found" },
     ],
-    tags: ["Python", "astropy", "Astronomy"],
-    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/spherex-blink" }],
+    bullets: [
+      "Live viewer that blinks between SPHEREx epochs of the same field, with spectral bands, a solar-system context view and a Planet X tab.",
+      "Data pipeline queries NASA/IPAC IRSA for SPHEREx observations around a sky position, groups them into epochs and bandpasses, and downloads FITS cutouts.",
+      "Across the 16 asteroid fields, the known object is found in 148 of 150 frames.",
+    ],
+    tags: ["Python", "astropy", "Astronomy", "NASA Space Apps"],
+    links: [
+      { kind: "live", label: "Live app", url: "https://spherex-blink-web.vercel.app/" },
+      { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/spherex-blink" },
+      { kind: "docs", label: "Case study", url: "https://www.wearenext.tech/project.html?p=spherex-blink" },
+    ],
+    media: {
+      thumbnail: "/projects/spherex-blink/cover.webp",
+      screenshots: [
+        "/projects/spherex-blink/cover.webp",
+        "/projects/spherex-blink/astraea-d3-epochs.webp",
+        "/projects/spherex-blink/astraea-d6-epochs.webp",
+      ],
+    },
+  },
+  {
+    id: "minilocker",
+    title: "MiniLocker",
+    summary:
+      "A sandbox for AI agents that keeps what they can break small, visible and provable, with a Blast Radius report measured from a tamper-evident ledger.",
+    stack: "Python, FastAPI, Docker, Chromium sandbox, React",
+    status: "completed",
+    note: "Team project built for the Vultr Agent Rush hackathon. The source is on co-founder Shaikh Md Abu Ahad's GitHub; I made the demo film.",
+    bullets: [
+      "Every task runs in a fresh hardened Docker container with no network route, a read-only root filesystem and capped memory, processes and CPU; the only way out is an allowlisting egress proxy.",
+      "Hash-chained ledger of every action, and a Blast Radius report across nine dimensions, with an Attack Lab that runs scripted attacks against the real sandbox.",
+      "Demo film for the Vultr Agent Rush hackathon (Challenge 1, Blast Radius Zero), built as code with Remotion.",
+    ],
+    tags: ["Python", "Docker", "AI safety", "Sandboxing"],
+    links: [
+      { kind: "github", label: "GitHub", url: "https://github.com/shaikh-dotcom/MiniLocker" },
+      { kind: "video", label: "Watch film", url: "https://youtu.be/q5bYqguilGs" },
+      { kind: "github", label: "Film source", url: "https://github.com/Unavailable4u/minilocker-film" },
+      { kind: "docs", label: "Case study", url: "https://www.wearenext.tech/project.html?p=minilocker" },
+    ],
+    media: {
+      thumbnail: "/projects/minilocker/cover.webp",
+      video: "https://youtu.be/q5bYqguilGs",
+    },
+  },
+  {
+    id: "next-inc-immersive",
+    title: "Next Inc. Immersive",
+    summary: "An immersive 3D build of the Next Inc. website that tests high-graphics animation in the browser.",
+    stack: "React 19, Vite, Three.js (react-three-fiber), tsParticles, Tailwind",
+    status: "in-progress",
+    note: "Team project. Built by co-founder Shaikh Md Abu Ahad; the source is on his GitHub.",
+    bullets: [
+      "A 3D showcase of the company's engineering stack, rendered live in the browser with Three.js and particle effects.",
+    ],
+    tags: ["React", "Three.js", "WebGL"],
+    links: [
+      { kind: "live", label: "Live site", url: "https://next-in-c.onrender.com/" },
+      { kind: "github", label: "GitHub", url: "https://github.com/shaikh-dotcom/Next-In-C" },
+      { kind: "docs", label: "Case study", url: "https://www.wearenext.tech/project.html?p=next-inc-immersive" },
+    ],
+    media: {
+      thumbnail: "/projects/next-inc-immersive/cover.webp",
+    },
+  },
+  {
+    id: "next-inc-website",
+    title: "Next Inc. Website",
+    summary: "The company website: work, films, studio, careers and project case studies, in plain HTML, CSS and JavaScript.",
+    stack: "HTML, CSS, JavaScript (no build step)",
+    status: "active",
+    note: "Team project. The repository is on co-founder A.K.M. Arib Labib's GitHub.",
+    bullets: [
+      "Static site with a data-driven projects page, a films page that embeds the company's YouTube films, and per-project case studies.",
+    ],
+    tags: ["HTML", "CSS", "JavaScript"],
+    links: [
+      { kind: "live", label: "Live site", url: "https://www.wearenext.tech" },
+      { kind: "github", label: "GitHub", url: "https://github.com/akmariblabibruet-pixel/nextinc" },
+    ],
+    media: {
+      thumbnail: "/projects/next-inc-website/cover.webp",
+    },
+  },
+  {
+    id: "toolforge",
+    title: "ToolForge",
+    summary: "An MCP server that lets an AI agent build, verify and reuse its own tools, safely.",
+    stack: "Python, MCP, SQLite, MiniLocker sandbox",
+    status: "in-progress",
+    note: "Early stage. The repository is being built patch by patch.",
+    bullets: [
+      "Agents submit a tool package or ask the server to build one from a goal; a seven-gate pipeline (static checks, build, self-tests, schema fuzzing, an independent challenger, containment probing, approval) decides whether it is published.",
+      "Tools run only inside a fresh MiniLocker sandbox with exactly the permissions their manifest declares, and are versioned, searchable and repaired through the same gates.",
+    ],
+    tags: ["Python", "MCP", "AI agents", "AI safety"],
+    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/toolforge" }],
   },
   {
     id: "credit-scoring",
@@ -143,7 +247,10 @@ export const projects: ProjectItem[] = [
       "Trained and compared Logistic Regression, Decision Tree and Random Forest classifiers as CodeAlpha ML Internship Task 1.",
     ],
     tags: ["Python", "scikit-learn", "ML"],
-    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/CodeAlpha_CreditScoringModel" }],
+    links: [
+      { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/CodeAlpha_CreditScoringModel" },
+      { kind: "video", label: "Watch demo", url: "/projects/credit-scoring/demo.mp4" },
+    ],
     media: {
       thumbnail: "/projects/credit-scoring/roc.webp",
       screenshots: [
@@ -169,6 +276,7 @@ export const projects: ProjectItem[] = [
         label: "GitHub",
         url: "https://github.com/Unavailable4u/CodeAlpha_HandwrittenCharacterRecognition",
       },
+      { kind: "video", label: "Watch demo", url: "/projects/handwriting/demo.mp4" },
     ],
     media: {
       thumbnail: "/projects/handwriting/predictions.webp",
@@ -194,5 +302,38 @@ export const projects: ProjectItem[] = [
       thumbnail: "/projects/discord-uploader/uploader-running.webp",
       screenshots: ["/projects/discord-uploader/uploader-running.webp"],
     },
+  },
+  {
+    id: "meeting-loss",
+    title: "Meeting Loss",
+    summary:
+      "A compute-matched study of whether an auxiliary middle-layer target, back-calculated from the label, lets a network reach the same accuracy in fewer steps and FLOPs.",
+    stack: "Python, PyTorch",
+    category: "research",
+    status: "research",
+    statusNote: "Studies 1–3 complete",
+    stats: [{ value: "3", label: "pre-registered studies complete" }],
+    bullets: [
+      "Pre-registered experiments (prereg-v1 to prereg-v3) that compare against matched baselines at equal compute.",
+      "Honest framing: it does not claim a new loss, because the target is the SDTP target applied at a middle layer.",
+    ],
+    tags: ["Python", "PyTorch", "Deep learning", "Research"],
+    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/meeting-loss" }],
+  },
+  {
+    id: "xai-startup-screening",
+    title: "XAI Startup Screening and Capital Allocation",
+    summary:
+      "Can explainable AI improve startup screening and simulated capital allocation in emerging-market venture ecosystems? A Bangladesh pilot.",
+    stack: "Python, scikit-learn, XGBoost, SHAP",
+    category: "research",
+    status: "research",
+    statusNote: "Pilot and pre-registration phase",
+    bullets: [
+      "Analysis pipeline with one script per step and tests that guard against data leakage.",
+      "Raw data is not redistributed and founder-level personal data is never released. Results are not final.",
+    ],
+    tags: ["Python", "XAI", "SHAP", "Research"],
+    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/xai-startup-screening" }],
   },
 ];

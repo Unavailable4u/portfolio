@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { research } from "../../../data/research";
-import { blurbOf, linkProps, ongoingResearch, researchStatusLabel, sentences, titleOf } from "../content";
+import { blurbOf, linkProps, ongoingResearch, researchNoteOf, researchStatusLabel, sentences, titleOf } from "../content";
 
 function Research() {
   return (
@@ -77,7 +77,7 @@ function Research() {
           return (
             <article key={item.id} className="ongoing rv">
               <div>
-                <span className="og-label">Ongoing research · {researchStatusLabel["preprint-draft"]}</span>
+                <span className="og-label">Ongoing research · {researchNoteOf(item)}</span>
                 <h4>{titleOf(item)}</h4>
                 <p>{blurbOf(item)}</p>
               </div>

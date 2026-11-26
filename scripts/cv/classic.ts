@@ -4,7 +4,8 @@
  * and right-aligned dates.
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
-import { contactDetails, displayUrl, githubLinks, metaKeywords, project, type CvData } from "./data.ts";
+import { certificateUrl, contactDetails, displayUrl, githubLinks, metaKeywords, proofLinks, project, type CvData } from "./data.ts";
+import { linkRuns, ul } from "./links.ts";
 
 const BLACK = "#000000";
 const GREY = "#333333";
@@ -38,6 +39,10 @@ const MAX_EXPERIENCE_BULLETS = 2;
 
 const PROJECT_IDS = ["minime", "fbebc", "medsophia", "focusos"];
 const PROJECT_BULLETS: Record<string, number> = { minime: 2, fbebc: 2, medsophia: 2, focusos: 1 };
+/** Listed in two lines each (title and links), so every project can be checked without filling the page. */
+const MORE_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening"];
+const SMALL_PROJECT_IDS = ["credit-scoring", "handwriting", "discord-uploader"];
+
 
 export function buildClassic(data: CvData): Built {
   const { profile } = data;
@@ -81,7 +86,7 @@ export function buildClassic(data: CvData): Built {
   data.education.forEach((e, i) => {
     flow.place(
       ...(i > 0 ? [flow.spacer(3)] : []),
-      flow.dateLine([{ text: e.institution }], [{ text: e.dateRange }], bold, bold),
+      flow.dateLine([e.url ? ul(e.institution, e.url) : { text: e.institution }], [{ text: e.dateRange }], bold, bold),
       flow.dateLine([{ text: e.degree }], [{ text: e.location }], italic, italic),
     );
   });
@@ -95,10 +100,13 @@ export function buildClassic(data: CvData): Built {
       [
         ...(i > 0 ? [flow.spacer(4)] : []),
         flow.dateLine([{ text: e.role }], [{ text: e.dateRange }], bold, bold),
-        flow.dateLine([{ text: e.org }], [{ text: e.location }], italic, italic),
+        flow.dateLine([e.orgUrl ? ul(e.org, e.orgUrl) : { text: e.org }], [{ text: e.location }], italic, italic),
         ...bullets.slice(0, 1),
       ],
-      bullets.slice(1),
+      [
+        ...bullets.slice(1),
+        ...(e.links?.length ? [flow.text([{ text: "Links: ", size: 9.5, font: "Times-Italic" }, ...linkRuns(e.links)], { ...body, size: 9.5 })] : []),
+      ],
     );
   });
 
@@ -113,26 +121,66 @@ export function buildClassic(data: CvData): Built {
       [
         ...(i > 0 ? [flow.spacer(4)] : []),
         flow.dateLine(
-          [{ text: p.title }],
-          gh ? [link(displayUrl(gh.url), gh.url, { font: "Times-Roman", size: 9.5 })] : [],
+          [gh ? ul(p.title, gh.url, { font: "Times-Bold" }) : { text: p.title }],
+          gh ? [ul(displayUrl(gh.url), gh.url, { font: "Times-Roman", size: 9.5 })] : [],
           bold,
           { ...body, size: 9.5 },
         ),
         flow.text(p.stack, italic),
         ...bullets.slice(0, 1),
       ],
-      [...bullets.slice(1), ...(p.note ? [flow.text(p.note, { ...italic, size: 9.5 })] : [])],
+      [
+        ...bullets.slice(1),
+        ...(proofLinks(p).filter((l) => l.url !== gh?.url).length
+          ? [flow.text(linkRuns(proofLinks(p).filter((l) => l.url !== gh?.url)), { ...body, size: 9.5 })]
+          : []),
+        ...(p.note ? [flow.text(p.note, { ...italic, size: 9.5 })] : []),
+      ],
     );
   });
 
+  // More projects, each with every link a reader could use to check it.
+  MORE_PROJECT_IDS.forEach((id) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    const first = links[0];
+    flow.placeKeep(
+      [
+        flow.spacer(3),
+        flow.dateLine(
+          [first ? ul(p.title, first.url, { font: "Times-Bold" }) : { text: p.title, font: "Times-Bold" }, { text: `  ${p.tags.slice(0, 3).join(", ")}`, font: "Times-Italic", color: GREY, size: 9.5 }],
+          [{ text: p.statusNote ?? (p.status ? p.status.replace("-", " ") : "") }],
+          bold,
+          { ...italic, size: 9.5 },
+        ),
+      ],
+      [flow.text(linkRuns(links), { ...body, size: 9.5 }), ...(p.note ? [flow.text(p.note, { ...italic, size: 9.5 })] : [])],
+    );
+  });
+  flow.place(
+    flow.spacer(3),
+    flow.text(
+      [
+        { text: "Smaller builds: ", font: "Times-Bold", size: 9.5 },
+        ...SMALL_PROJECT_IDS.flatMap((id, i) => {
+          const p = project(id);
+          const g = githubLinks(p)[0];
+          return [...(i > 0 ? [{ text: "  ·  ", size: 9.5 } as Run] : []), g ? ul(p.title, g.url, { size: 9.5 }) : ({ text: p.title, size: 9.5 } as Run)];
+        }),
+      ],
+      { ...body, size: 9.5 },
+    ),
+  );
+
   // ---- Honors & Certifications ----
   flow.hold(...sectionHeading(flow, "Honors & Certifications", heading));
-  const honorBlocks = data.honors.map((h) => flow.dateLine([{ text: h.name }], [{ text: h.year }], body, body));
+  const honorBlocks = data.honors.map((h) => flow.dateLine([h.url ? ul(h.name, h.url) : { text: h.name }], [{ text: h.year }], body, body));
   const creds = data.certifications.filter((x) => x.category === "credential");
   const credRuns: Run[] = [{ text: "Certifications: ", font: "Times-Bold" }];
   creds.forEach((x, i) => {
     const bits = [x.issuer, x.year].filter(Boolean).join(", ");
-    credRuns.push({ text: `${x.name} (${bits})${i < creds.length - 1 ? "; " : "."}` });
+    const url = certificateUrl(x);
+    credRuns.push(url ? ul(x.name, url) : { text: x.name }, { text: ` (${bits})${i < creds.length - 1 ? "; " : "."}` });
   });
   flow.placeKeep([honorBlocks[0]], honorBlocks.slice(1));
   flow.place(flow.spacer(2), flow.text(credRuns, { ...body, lineHeight: 1.2 }));

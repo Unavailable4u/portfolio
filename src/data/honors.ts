@@ -14,5 +14,6 @@ export const honors: HonorItem[] = [
   {
     name: "Regional Finalist, Global Sustainability Challenge (South Asia)",
     year: "2025–26",
+    url: "https://www.getattested.co/cert/zYUkiKvCaEg9",
   },
 ];

@@ -1,10 +1,11 @@
-import { FiBookOpen, FiExternalLink, FiFileText, FiGithub, FiMail } from "react-icons/fi";
+import { FiBookOpen, FiExternalLink, FiFileText, FiGithub, FiMail, FiPlayCircle } from "react-icons/fi";
 import type { ProjectLink, ProjectLinkKind } from "../types";
 
 const icons: Record<ProjectLinkKind, typeof FiGithub> = {
   github: FiGithub,
   live: FiExternalLink,
   docs: FiBookOpen,
+  video: FiPlayCircle,
   paper: FiFileText,
   mail: FiMail,
 };

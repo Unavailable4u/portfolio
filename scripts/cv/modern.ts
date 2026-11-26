@@ -5,7 +5,7 @@
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
 import { sanitize } from "./text.ts";
-import { contactDetails, githubLinks, metaKeywords, project, statusLabel, displayUrl, type CvData } from "./data.ts";
+import { contactDetails, linkShown, metaKeywords, proofLinks, project, statusLabel, type CvData } from "./data.ts";
 
 const ACCENT = "#4CC9C0";
 /** Accent darkened for text on white so labels stay legible in print. */
@@ -24,9 +24,24 @@ const MAIN_RIGHT = 34;
 const TOP = 36;
 const BOTTOM = 34;
 
-const PROJECT_IDS = ["minime", "fbebc", "medsophia", "focusos", "spherex-blink"];
-const PROJECT_BULLETS: Record<string, number> = { minime: 3, fbebc: 3, medsophia: 2, focusos: 1, "spherex-blink": 1 };
+const PROJECT_IDS = ["minime", "fbebc", "medsophia", "focusos"];
+const PROJECT_BULLETS: Record<string, number> = { minime: 3, fbebc: 3, medsophia: 2, focusos: 1 };
 const MAX_EXPERIENCE_BULLETS = 3;
+/** Roles that show fewer bullets so the CV stays at two pages. */
+const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "International MUN": 2, CodeAlpha: 2 };
+/** Shown compactly (title, stack and links) so every project can be checked. */
+const MORE_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening", "credit-scoring", "handwriting", "discord-uploader"];
+
+/** "Film youtu.be/abc" style items, every address clickable and underlined. */
+function linkItemsOf(links: { label: string; url: string }[], mutedColor: string, linkColor: string): Run[][] {
+  return links.map((l) => {
+    const { label, shown } = linkShown(l);
+    const base = { font: "Courier", size: 7.6 };
+    return shown
+      ? [{ text: `${label} `, ...base, color: mutedColor }, link(shown, l.url, { ...base, color: linkColor, underline: true })]
+      : [link(label, l.url, { ...base, color: linkColor, underline: true })];
+  });
+}
 
 const sans = (size: number, color = BODY): TextStyle => ({ font: "Helvetica", size, color, lineHeight: 1.38 });
 
@@ -125,7 +140,7 @@ export function buildModern(data: CvData): Built {
   side.place(
     ...label("Honors"),
     ...data.honors.flatMap((h) => [
-      side.text(h.name, { ...sideText, lineHeight: 1.32 }),
+      side.text([h.url ? link(h.name, h.url, { color: SIDEBAR_TEXT, underline: true }) : { text: h.name }], { ...sideText, lineHeight: 1.32 }),
       side.text(h.year, { font: "Courier-Bold", size: 7, color: ACCENT, lineHeight: 1.4 }),
       side.spacer(5),
     ]),
@@ -154,7 +169,7 @@ export function buildModern(data: CvData): Built {
   // Experience
   main.hold(...sectionHeading(main, "Experience", mainHeading));
   data.experience.forEach((e, i) => {
-    const n = Math.min(MAX_EXPERIENCE_BULLETS, e.bullets.length);
+    const n = Math.min(EXPERIENCE_BULLET_LIMIT[e.org] ?? MAX_EXPERIENCE_BULLETS, e.bullets.length);
     const bullets = e.bullets.slice(0, n).map((b) => main.bullet(b, body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }));
     const org: Run[] = [
       e.orgUrl ? link(e.org, e.orgUrl, { font: "Helvetica-Bold", color: BODY }) : { text: e.org, font: "Helvetica-Bold", color: BODY },
@@ -168,7 +183,10 @@ export function buildModern(data: CvData): Built {
         main.spacer(2.5),
         bullets[0],
       ],
-      bullets.slice(1),
+      [
+        ...bullets.slice(1),
+        ...(e.links?.length && e.org !== "MedSophia Maa42" ? [main.spacer(2), main.items(linkItemsOf(e.links, MUTED, ACCENT_INK), { text: "   ", font: "Courier", size: 7.6 }, mono)] : []),
+      ],
     );
   });
 
@@ -179,8 +197,7 @@ export function buildModern(data: CvData): Built {
     const n = PROJECT_BULLETS[id] ?? 1;
     const bullets = p.bullets.slice(0, n).map((b) => main.bullet(b, body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }));
     const status = statusLabel(p.status);
-    const gh = githubLinks(p);
-    const linkItems: Run[][] = gh.map((l) => [link(displayUrl(l.url), l.url, { font: "Courier", size: 7.6, color: ACCENT_INK })]);
+    const linkItems = linkItemsOf(proofLinks(p), MUTED, ACCENT_INK);
     const stats = p.stats?.length
       ? [
           main.spacer(1),
@@ -194,7 +211,7 @@ export function buildModern(data: CvData): Built {
       [
         ...(i > 0 ? [main.spacer(8)] : []),
         main.dateLine(
-          [{ text: p.title, font: "Helvetica-Bold", color: INK }],
+          [proofLinks(p)[0] ? link(p.title, proofLinks(p)[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK }],
           status ? [{ text: status.toUpperCase(), spacing: 0.8 }] : [],
           itemTitle,
           { ...mono, size: 6.8, font: "Courier-Bold" },
@@ -212,13 +229,41 @@ export function buildModern(data: CvData): Built {
     );
   });
 
+  // More projects: a compact list, each title and each link clickable.
+  const moreRuns: Run[] = [];
+  MORE_PROJECT_IDS.forEach((id, i) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    if (i > 0) moreRuns.push({ text: "   ·   " });
+    moreRuns.push(links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK });
+    moreRuns.push({ text: " (", color: MUTED });
+    links.forEach((l, k) => {
+      if (k > 0) moreRuns.push({ text: ", ", color: MUTED });
+      moreRuns.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
+    });
+    moreRuns.push({ text: ")", color: MUTED });
+  });
+  main.place(
+    main.spacer(8),
+    main.text("MORE PROJECTS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }),
+    main.spacer(2),
+    main.text(moreRuns, { ...body, size: 8.4, lineHeight: 1.5 }),
+    main.spacer(2),
+    main.text("SPHEREx Blink, MiniLocker, Next Inc. Immersive and the Next Inc. website are Next Inc. team projects; their sources are on co-founders' GitHub accounts.", { ...meta, font: "Helvetica-Oblique" }),
+  );
+
   // Education
   main.hold(...sectionHeading(main, "Education", mainHeading));
   data.education.forEach((e, i) => {
     main.place(
       ...(i > 0 ? [main.spacer(7)] : []),
       main.text(e.degree, itemTitle),
-      main.dateLine([{ text: `${e.institution}  ·  ${e.location}` }], [{ text: e.dateRange }], meta, mono),
+      main.dateLine(
+        [e.url ? link(e.institution, e.url, { color: BODY, underline: true }) : { text: e.institution }, { text: `  ·  ${e.location}` }],
+        [{ text: e.dateRange }],
+        meta,
+        mono,
+      ),
     );
   });
 

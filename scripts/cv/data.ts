@@ -10,7 +10,7 @@ import { skills } from "../../src/data/skills.ts";
 import { honors } from "../../src/data/honors.ts";
 import { certifications } from "../../src/data/certifications.ts";
 import { research } from "../../src/data/research.ts";
-import type { ProjectItem, ProjectLink } from "../../src/types/index.ts";
+import type { CertificationItem, ProjectItem, ProjectLink } from "../../src/types/index.ts";
 
 export const cv = { profile, experience, education, projects, skills, honors, certifications, research };
 export type CvData = typeof cv;
@@ -27,6 +27,28 @@ export function project(id: string): ProjectItem {
   const found = projects.find((p) => p.id === id);
   if (!found) throw new Error(`Project "${id}" not found in src/data/projects.ts`);
   return found;
+}
+
+/** Site-relative paths (such as /projects/x/demo.mp4) become full URLs so the CV links work from a PDF. */
+export function absoluteUrl(url: string): string {
+  if (/^(https?:|mailto:)/i.test(url)) return url;
+  return `${profile.siteUrl.replace(/\/+$/, "")}${url.startsWith("/") ? "" : "/"}${url}`;
+}
+
+/** Where a reader can check a credential: the issuer's verify page, else the certificate image hosted on the site. */
+export function certificateUrl(c: CertificationItem): string | undefined {
+  return c.verifyUrl ?? (c.image ? absoluteUrl(c.image) : undefined);
+}
+
+/** Every link a reader can open to check a project. The mailto "request access" link is left out. */
+export function proofLinks(p: ProjectItem): ProjectLink[] {
+  return (p.links ?? []).filter((l) => l.kind !== "mail").map((l) => ({ ...l, url: absoluteUrl(l.url) }));
+}
+
+/** The text shown for a link in print: the address when it is short, otherwise just the label. */
+export function linkShown(l: { label: string; url: string }): { label: string; shown?: string } {
+  const shown = displayUrl(l.url);
+  return shown.length <= 44 ? { label: l.label, shown } : { label: l.label };
 }
 
 export function githubLinks(p: ProjectItem): ProjectLink[] {

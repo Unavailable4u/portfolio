@@ -100,7 +100,26 @@ const copy: Record<string, { title?: string; blurb: string; stack?: string }> = 
     blurb: "Desktop productivity suite",
     stack: "Python, Flet · Pomodoro, Eisenhower tasks, budget, journal",
   },
-  "spherex-blink": { blurb: "Blink comparator for NASA SPHEREx" },
+  "spherex-blink": {
+    blurb: "Blink comparator for NASA SPHEREx images, built for NASA Space Apps 2026.",
+    stack: "Python · astropy · JavaScript",
+  },
+  minilocker: {
+    blurb: "Sandbox for AI agents with a tamper-evident ledger and a Blast Radius report.",
+    stack: "Python · FastAPI · Docker · React",
+  },
+  "next-inc-immersive": {
+    blurb: "Immersive 3D build of the Next Inc. website.",
+    stack: "React 19 · Three.js · Vite · Tailwind",
+  },
+  "next-inc-website": {
+    blurb: "The Next Inc. company site: work, films, studio and case studies.",
+    stack: "HTML · CSS · JavaScript, no build step",
+  },
+  toolforge: {
+    blurb: "MCP server where an agent builds, verifies and reuses its own tools, safely.",
+    stack: "Python · MCP · SQLite · MiniLocker",
+  },
   "credit-scoring": {
     blurb: "Loan default risk, 3 classifiers",
     stack: "Logistic Regression, Decision Tree, Random Forest",
@@ -142,7 +161,8 @@ export function projectImage(p: ProjectItem, kind: "card" | "row") {
 }
 
 export const primaryLink = (p: ProjectItem): ProjectLink | undefined => p.links?.[0];
-export const secondaryLink = (p: ProjectItem): ProjectLink | undefined => p.links?.[1];
+/** Every link after the first, so films, live sites and docs are reachable from the card. */
+export const extraLinks = (p: ProjectItem): ProjectLink[] => p.links?.slice(1) ?? [];
 
 /* ── Research ───────────────────────────────────────────────────── */
 
@@ -151,6 +171,9 @@ export const researchStatusLabel: Record<ResearchStatus, string> = {
   "preprint-draft": "Preprint in draft",
   published: "Published",
 };
+
+/** Status line for an ongoing research project. Falls back to the preprint label. */
+export const researchNoteOf = (p: ProjectItem) => p.statusNote ?? researchStatusLabel["preprint-draft"];
 
 /* ── Skills ─────────────────────────────────────────────────────── */
 

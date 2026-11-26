@@ -3,7 +3,8 @@
  * and research come first; experience is condensed.
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
-import { contactDetails, displayUrl, githubLinks, metaKeywords, project, statusLabel, type CvData } from "./data.ts";
+import { certificateUrl, contactDetails, metaKeywords, proofLinks, project, statusLabel, type CvData } from "./data.ts";
+import { linkRuns, ul } from "./links.ts";
 
 const BLACK = "#000000";
 const GREY = "#3A3A3A";
@@ -28,16 +29,21 @@ const heading: HeadingStyle = {
 
 /** Research projects in display order, with how many bullets to show. */
 const RESEARCH: Array<{ id: string; bullets: number; summary?: boolean }> = [
-  { id: "fbebc", bullets: 3, summary: true },
-  { id: "minime", bullets: 2 },
-  { id: "medsophia", bullets: 2 },
+  { id: "fbebc", bullets: 1, summary: true },
+  { id: "meeting-loss", bullets: 0, summary: true },
+  { id: "xai-startup-screening", bullets: 0, summary: true },
+  { id: "minime", bullets: 1 },
+  { id: "medsophia", bullets: 1 },
 ];
+/** Listed after the research, each title and link clickable. */
+const OTHER_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge"];
 const MAX_EXPERIENCE_BULLETS = 2;
 const EXPERIENCE_BULLETS: Record<string, number[]> = {
   "MedSophia Maa42": [0, 2],
   // Condensed: one line each for the two non-technical internships.
   "International MUN": [0],
   "Pledge A Smile Foundation": [0],
+  "Silicon-Dioxide": [0],
 };
 
 export function buildAcademic(data: CvData): Built {
@@ -86,7 +92,7 @@ export function buildAcademic(data: CvData): Built {
   data.education.forEach((e, i) => {
     flow.place(
       ...(i > 0 ? [flow.spacer(3)] : []),
-      flow.dateLine([{ text: e.institution }], [{ text: e.dateRange }], bold, body),
+      flow.dateLine([e.url ? ul(e.institution, e.url) : { text: e.institution }], [{ text: e.dateRange }], bold, body),
       flow.dateLine([{ text: e.degree }], [{ text: e.location }], italic, italic),
     );
   });
@@ -95,7 +101,7 @@ export function buildAcademic(data: CvData): Built {
   flow.hold(...sectionHeading(flow, "Honors & Awards", heading));
   const honorBlocks = data.honors.map((h) =>
     flow.dateLine(
-      [h.url ? link(h.name, h.url) : { text: h.name }],
+      [h.url ? ul(h.name, h.url) : { text: h.name }],
       [{ text: h.year }],
       body,
       body,
@@ -119,6 +125,9 @@ export function buildAcademic(data: CvData): Built {
       [
         flow.text(`${r.affiliation}. ${r.statusNote}`, { ...body, size: 9.5, color: GREY }),
         flow.text([{ text: "Keywords: ", font: "Times-Bold", size: 9.5 }, { text: r.keywords.join(", "), size: 9.5 }], { ...body, size: 9.5 }),
+        ...(r.links?.find((l) => l.kind === "mail")
+          ? [flow.text([{ text: "Manuscript: ", font: "Times-Bold", size: 9.5 }, ul("available on request", r.links.find((l) => l.kind === "mail")!.url, { size: 9.5 })], { ...body, size: 9.5 })]
+          : []),
       ],
     );
   });
@@ -128,31 +137,51 @@ export function buildAcademic(data: CvData): Built {
   RESEARCH.forEach(({ id, bullets: n, summary }, i) => {
     const p = project(id);
     const status = statusLabel(p.status);
-    const gh = githubLinks(p);
+    const links = proofLinks(p);
     const bullets = p.bullets.slice(0, n).map(bullet);
-    const linkItems: Run[][] = gh.map((l) => [
-      link(gh.length > 1 ? `${l.label}: ${displayUrl(l.url)}` : displayUrl(l.url), l.url, { size: 9 }),
-    ]);
     flow.placeKeep(
       [
         ...(i > 0 ? [flow.spacer(4.5)] : []),
         flow.dateLine(
-          [{ text: p.title, font: "Times-Bold" }, ...(status ? [{ text: ` (${status})`, font: "Times-Italic", color: GREY }] : [])],
+          [
+            links[0] ? ul(p.title, links[0].url, { font: "Times-Bold" }) : { text: p.title, font: "Times-Bold" },
+            ...((p.statusNote ?? status) ? [{ text: ` (${p.statusNote ?? status})`, font: "Times-Italic", color: GREY } as Run] : []),
+          ],
           [],
           body,
         ),
         ...(summary ? [flow.text(p.summary, italic)] : []),
-        bullets[0],
+        ...bullets.slice(0, 1),
       ],
       [
         ...bullets.slice(1),
         ...(p.note ? [flow.text([{ text: "Note: ", font: "Times-Bold" }, { text: p.note }], { ...body, size: 9.5 })] : []),
-        ...(linkItems.length
-          ? [flow.items([[{ text: "Code: ", font: "Times-Bold", size: 9 }, ...linkItems[0]], ...linkItems.slice(1)], { text: "  |  ", color: GREY, size: 9 }, { ...body, size: 9 })]
-          : []),
+        ...(links.length ? [flow.text(linkRuns(links, 9), { ...body, size: 9 })] : []),
       ],
     );
   });
+
+  // Other projects, every title and link clickable.
+  const otherRuns: Run[] = [];
+  OTHER_PROJECT_IDS.forEach((id, i) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    if (i > 0) otherRuns.push({ text: "  ·  ", size: 9.5 });
+    otherRuns.push(links[0] ? ul(p.title, links[0].url, { size: 9.5, font: "Times-Bold" }) : { text: p.title, size: 9.5, font: "Times-Bold" });
+    if (links.length > 1) {
+      otherRuns.push({ text: " (", size: 9.5 });
+      links.slice(1).forEach((l, k) => {
+        if (k > 0) otherRuns.push({ text: ", ", size: 9.5 });
+        otherRuns.push(ul(l.label.toLowerCase(), l.url, { size: 9.5 }));
+      });
+      otherRuns.push({ text: ")", size: 9.5 });
+    }
+  });
+  flow.place(
+    flow.spacer(4.5),
+    flow.text([{ text: "Other projects: ", font: "Times-Bold", size: 9.5 }, ...otherRuns], { ...body, size: 9.5 }),
+    flow.text("Next Inc. team projects: SPHEREx Blink, MiniLocker, Immersive and the website; sources on co-founders' GitHub.", { ...italic, size: 9 }),
+  );
 
   // ---- Experience ----
   flow.hold(...sectionHeading(flow, "Experience", heading));
@@ -163,7 +192,7 @@ export function buildAcademic(data: CvData): Built {
       [
         ...(i > 0 ? [flow.spacer(3.5)] : []),
         flow.dateLine([{ text: e.role }], [{ text: e.dateRange }], bold, body),
-        flow.dateLine([{ text: `${e.org}` }], [{ text: e.location }], italic, italic),
+        flow.dateLine([e.orgUrl ? ul(e.org, e.orgUrl) : { text: e.org }], [{ text: e.location }], italic, italic),
         ...bullets.slice(0, 1),
       ],
       bullets.slice(1),
@@ -174,7 +203,7 @@ export function buildAcademic(data: CvData): Built {
   const creds = data.certifications.filter((x) => x.category === "credential");
   const credBlocks = creds.map((x) =>
     flow.dateLine(
-      [{ text: x.name, font: "Times-Roman" }, { text: `, ${x.issuer}`, font: "Times-Italic", color: GREY }],
+      [certificateUrl(x) ? ul(x.name, certificateUrl(x)!, { font: "Times-Roman" }) : { text: x.name, font: "Times-Roman" }, { text: `, ${x.issuer}`, font: "Times-Italic", color: GREY }],
       x.year ? [{ text: x.year }] : [],
       body,
       body,
@@ -188,7 +217,8 @@ export function buildAcademic(data: CvData): Built {
   const compRuns: Run[] = [];
   comps.forEach((x, i) => {
     const bits = [x.year, x.note ? x.note.replace(/\.$/, "") : undefined].filter(Boolean).join(", ");
-    compRuns.push({ text: `${x.name}${bits ? ` (${bits})` : ""}${i < comps.length - 1 ? "; " : "."}` });
+    const url = certificateUrl(x);
+    compRuns.push(url ? ul(x.name, url) : { text: x.name }, { text: `${bits ? ` (${bits})` : ""}${i < comps.length - 1 ? "; " : "."}` });
   });
   flow.place(...sectionHeading(flow, "Competitions", heading), flow.text(compRuns, { ...body, size: 9.5, lineHeight: 1.22 }));
 
@@ -196,13 +226,11 @@ export function buildAcademic(data: CvData): Built {
   const skillLines = data.skills.map((tier) =>
     flow.text([{ text: `${tier.label}: `, font: "Times-Bold" }, { text: tier.items.join(", ") }], body),
   );
-  flow.place(...sectionHeading(flow, "Skills", heading), ...skillLines);
-
-  // ---- Languages ----
-  flow.place(
-    ...sectionHeading(flow, "Languages", heading),
-    flow.text(profile.languages.map((l) => `${l.name} (${l.level})`).join(", "), body),
+  const languageLine = flow.text(
+    [{ text: "Languages: ", font: "Times-Bold" }, { text: profile.languages.map((l) => `${l.name} (${l.level})`).join(", ") }],
+    body,
   );
+  flow.place(...sectionHeading(flow, "Skills & Languages", heading), ...skillLines, languageLine);
 
   built.doc.end();
   return built;
