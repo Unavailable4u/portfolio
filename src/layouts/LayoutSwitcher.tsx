@@ -8,9 +8,12 @@ interface LayoutSwitcherProps {
   strokeWidth?: number;
 }
 
-/** Icon button that moves to the next portfolio style. Add it to the header of every layout. */
+/** Icon button that moves to the next portfolio style. Add it to the header of every layout. Renders nothing while only one style is live. */
 function LayoutSwitcher({ className, size = 17, strokeWidth }: LayoutSwitcherProps) {
   const { current, upcoming, index, count, next } = useLayout();
+
+  // With one live style there is nothing to switch to, so the button is hidden everywhere.
+  if (count < 2) return null;
 
   return (
     <button

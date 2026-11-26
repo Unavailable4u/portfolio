@@ -1,15 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-layout="ivory">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0A0D12" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#f5f0e6" />
+    <meta name="color-scheme" content="light" />
     <script>
       // Apply the chosen portfolio style before first paint so there is no flash of the wrong colours.
+      // Only styles that are live (src/layouts/registry.ts) are allowed, so an old ?style= link or a
+      // remembered choice for a parked style cannot paint the wrong background. Add ids here to re-enable.
       try {
+        var live = ["ivory"];
         var s = new URLSearchParams(location.search).get("style") || localStorage.getItem("portfolio:layout");
-        if (s && /^[a-z0-9-]+$/.test(s)) document.documentElement.dataset.layout = s;
+        if (s && live.indexOf(s) !== -1) document.documentElement.dataset.layout = s;
       } catch (e) {}
     </script>
 

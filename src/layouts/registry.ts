@@ -1,6 +1,5 @@
 import { lazy } from "react";
 import type { ComponentType } from "react";
-import MidnightLayout from "./midnight/MidnightLayout";
 
 export interface LayoutDef {
   /** Used in the `?style=` URL parameter and for persistence. Keep it short and lowercase. */
@@ -15,9 +14,13 @@ export interface LayoutDef {
 }
 
 /**
- * Every portfolio style lives here. The switcher cycles through this list in order.
+ * The portfolio styles that are live. The switcher cycles through this list in order, and it hides itself
+ * while the list has a single entry (see LayoutSwitcher), so right now visitors only ever see Ivory.
  *
- * To add a style:
+ * The other styles are parked in `parkedLayouts` below. To bring one back, move its entry into this array
+ * (the order here is the order the switcher cycles through) and add its id to the allow-list in index.html.
+ *
+ * To add a brand-new style:
  *   1. Create src/layouts/<name>/<Name>Layout.tsx with a default-exported component.
  *      Render <LayoutSwitcher /> somewhere in its header so visitors can move on.
  *   2. Add an entry below. Use `lazy(() => import(...))` so its code and CSS only load when it is shown.
@@ -26,18 +29,22 @@ export interface LayoutDef {
  */
 export const layouts: LayoutDef[] = [
   {
-    id: "midnight",
-    name: "Midnight",
-    themeColor: "#0A0D12",
-    colorScheme: "dark",
-    Component: MidnightLayout,
-  },
-  {
     id: "ivory",
     name: "Ivory",
     themeColor: "#f5f0e6",
     colorScheme: "light",
     Component: lazy(() => import("./ivory/IvoryLayout")),
+  },
+];
+
+/** Styles that are built and type-checked but not offered to visitors for now. Nothing here is loaded. */
+export const parkedLayouts: LayoutDef[] = [
+  {
+    id: "midnight",
+    name: "Midnight",
+    themeColor: "#0A0D12",
+    colorScheme: "dark",
+    Component: lazy(() => import("./midnight/MidnightLayout")),
   },
   {
     id: "gilded",
