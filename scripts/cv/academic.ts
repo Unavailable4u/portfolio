@@ -36,7 +36,7 @@ const RESEARCH: Array<{ id: string; bullets: number; summary?: boolean }> = [
   { id: "medsophia", bullets: 1 },
 ];
 /** Listed after the research, each title and link clickable. */
-const OTHER_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge"];
+const OTHER_PROJECT_IDS = ["minilocker", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "nancy"];
 const MAX_EXPERIENCE_BULLETS = 2;
 const EXPERIENCE_BULLETS: Record<string, number[]> = {
   "MedSophia Maa42": [0, 2],
@@ -180,7 +180,7 @@ export function buildAcademic(data: CvData): Built {
   flow.place(
     flow.spacer(4.5),
     flow.text([{ text: "Other projects: ", font: "Times-Bold", size: 9.5 }, ...otherRuns], { ...body, size: 9.5 }),
-    flow.text("Next Inc. team projects: SPHEREx Blink, MiniLocker, Immersive and the website; sources on co-founders' GitHub.", { ...italic, size: 9 }),
+    flow.text("Next Inc. team projects: SPHEREx Blink, Immersive, the website. MiniLocker's core is my work; Shaikh Md Abu Ahad restyled its UI.", { ...italic, size: 9 }),
   );
 
   // ---- Experience ----

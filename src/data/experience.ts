@@ -11,7 +11,7 @@ export const experience: ExperienceItem[] = [
     current: true,
     bullets: [
       "Co-founded an innovation lab and full-stack technology partner offering web and app development, enterprise SaaS, and AI/LLM solutions, with hubs in Rajshahi and Pennsylvania, USA.",
-      "Oversee day-to-day operations and coordinate the three-person team across the company website and its work: the flagship AI product MiniMe, plus SPHEREx Blink and MiniLocker, both completed in 2026.",
+      "Oversee day-to-day operations and coordinate the three-person team across the company website and its work: the flagship AI product MiniMe, plus SPHEREx Blink and MiniLocker (my build), both completed in 2026.",
       "Publish the company's public record: project case studies, films on YouTube, a studio page with the team, and a careers page.",
     ],
     links: [

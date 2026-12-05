@@ -35,6 +35,6 @@ export const skills: SkillTier[] = [
   {
     label: "Familiar with",
     description: "Used in coursework, experiments or team projects.",
-    items: ["Deep learning", "C++", "ESP32 / embedded", "Flutter", "astropy / FITS data", "HTML"],
+    items: ["Deep learning", "Rust", "C++", "C# / Unity", "Remotion", "ESP32 / embedded", "Flutter", "astropy / FITS data", "HTML"],
   },
 ];

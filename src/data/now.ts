@@ -4,8 +4,11 @@ export const building: NowItem[] = [
   { title: "MiniMe", detail: "Mobile and tablet rollout, plus a self-hosted in-browser Python runtime." },
   { title: "FBEBC", detail: "Stage 1 experiment and the preprint draft." },
   { title: "MedSophia Maa42", detail: "MaterniBot backend and the ESP32 device." },
-  { title: "ToolForge", detail: "An MCP server for agent-built tools, built patch by patch." },
-  { title: "Next Inc. reel", detail: "A code-driven company film, with the first patches done." },
+  { title: "ToolForge", detail: "An MCP server for agent-built tools, built patch by patch on top of MiniLocker." },
+  { title: "Nancy", detail: "Rust tooling for privacy cases with a tamper-evident record; pre-alpha, on synthetic data." },
+  { title: "Meeting Loss", detail: "A compute-matched study of a middle-layer learning signal; three pre-registered studies done." },
+  { title: "Next Inc. reel", detail: "A code-driven 3D company film in Remotion, built in numbered patches." },
+  { title: "Sever", detail: "A story-driven 3D game saga in Unity; the alley prototype plays." },
 ];
 
 export const upNext: NowItem[] = [

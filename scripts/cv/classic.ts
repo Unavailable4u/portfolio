@@ -40,7 +40,7 @@ const MAX_EXPERIENCE_BULLETS = 2;
 const PROJECT_IDS = ["minime", "fbebc", "medsophia", "focusos"];
 const PROJECT_BULLETS: Record<string, number> = { minime: 2, fbebc: 2, medsophia: 2, focusos: 1 };
 /** Listed in two lines each (title and links), so every project can be checked without filling the page. */
-const MORE_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening"];
+const MORE_PROJECT_IDS = ["minilocker", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening"];
 const SMALL_PROJECT_IDS = ["credit-scoring", "handwriting", "discord-uploader"];
 
 

@@ -11,4 +11,7 @@ export const milestones: Milestone[] = [
   { when: "Jun 2026", title: "MiniMe & CodeAlpha", detail: "MiniMe work begins, ML internship" },
   { when: "Sep 2026", title: "RoLA-Net paper", detail: "Co-authored, under review" },
   { when: "Sep 2026", title: "FBEBC research", detail: "Stage 1 build and pre-registration" },
+  { when: "Oct 2026", title: "NASA Space Apps", detail: "SPHEREx Blink, with Next Inc." },
+  { when: "Nov 2026", title: "MiniLocker", detail: "Vultr Agent Rush submission and demo film" },
+  { when: "Dec 2026", title: "Nancy & Sever", detail: "Started a Rust privacy-case tool and a Unity game" },
 ];

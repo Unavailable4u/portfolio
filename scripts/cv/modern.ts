@@ -30,7 +30,7 @@ const MAX_EXPERIENCE_BULLETS = 3;
 /** Roles that show fewer bullets so the CV stays at two pages. */
 const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "International MUN": 2, CodeAlpha: 2 };
 /** Shown compactly (title, stack and links) so every project can be checked. */
-const MORE_PROJECT_IDS = ["spherex-blink", "minilocker", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening", "credit-scoring", "handwriting", "discord-uploader"];
+const MORE_PROJECT_IDS = ["minilocker", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "nancy", "meeting-loss", "xai-startup-screening", "credit-scoring", "handwriting", "discord-uploader"];
 
 /** "Film youtu.be/abc" style items, every address clickable and underlined. */
 function linkItemsOf(links: { label: string; url: string }[], mutedColor: string, linkColor: string): Run[][] {
@@ -249,7 +249,7 @@ export function buildModern(data: CvData): Built {
     main.spacer(2),
     main.text(moreRuns, { ...body, size: 8.4, lineHeight: 1.5 }),
     main.spacer(2),
-    main.text("SPHEREx Blink, MiniLocker, Next Inc. Immersive and the Next Inc. website are Next Inc. team projects; their sources are on co-founders' GitHub accounts.", { ...meta, font: "Helvetica-Oblique" }),
+    main.text("SPHEREx Blink, Immersive and the website are Next Inc. team projects. MiniLocker's core is my work; Shaikh Md Abu Ahad restyled its UI and published the hackathon copy.", { ...meta, font: "Helvetica-Oblique" }),
   );
 
   // Education
