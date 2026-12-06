@@ -4,7 +4,6 @@ export const milestones: Milestone[] = [
   { when: "2020", title: "BdJSO winner", detail: "Online regional round" },
   { when: "2021", title: "BdMO winner", detail: "Online regional round" },
   { when: "2024", title: "HSC, Science", detail: "Notre Dame College" },
-  { when: "Apr 2025", title: "Silicon-Dioxide", detail: "Co-founded, COO" },
   { when: "2025", title: "RUET", detail: "Started B.Sc. in ETE" },
   { when: "Oct 2025", title: "Aspire Leaders", detail: "Cohort 4 finalist" },
   { when: "Apr 2026", title: "MedSophia Maa42", detail: "Co-founded, Lead Hardware" },

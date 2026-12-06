@@ -37,11 +37,14 @@ const EXPERIENCE_BULLETS: Record<string, number[]> = {
 };
 const MAX_EXPERIENCE_BULLETS = 2;
 
-const PROJECT_IDS = ["minime", "fbebc", "medsophia", "focusos"];
-const PROJECT_BULLETS: Record<string, number> = { minime: 2, fbebc: 2, medsophia: 2, focusos: 1 };
+const PROJECT_IDS = ["minime", "medsophia", "minilocker"];
+const PROJECT_BULLETS: Record<string, number> = { minime: 2, medsophia: 2, minilocker: 1 };
 /** Listed in two lines each (title and links), so every project can be checked without filling the page. */
-const MORE_PROJECT_IDS = ["minilocker", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "meeting-loss", "xai-startup-screening"];
+const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge"];
 const SMALL_PROJECT_IDS = ["credit-scoring", "handwriting", "discord-uploader"];
+/** Research projects with no paper of their own: FBEBC in full, the rest in two lines. The XAI study sits under its paper. */
+const RESEARCH_PROJECT_IDS = ["fbebc", "meeting-loss"];
+const RESEARCH_FULL_BULLETS: Record<string, number> = { fbebc: 1 };
 
 
 export function buildClassic(data: CvData): Built {
@@ -108,6 +111,63 @@ export function buildClassic(data: CvData): Built {
         ...(e.links?.length ? [flow.text([{ text: "Links: ", size: 9.5, font: "Times-Italic" }, ...linkRuns(e.links)], { ...body, size: 9.5 })] : []),
       ],
     );
+  });
+
+  // ---- Research ----
+  flow.hold(...sectionHeading(flow, "Research", heading));
+  data.research.forEach((r, i) => {
+    const authorRuns: Run[] = [];
+    r.authors.forEach((a, k) => {
+      authorRuns.push(a === r.highlightAuthor ? { text: a, font: "Times-Bold" } : { text: a });
+      if (k < r.authors.length - 1) authorRuns.push({ text: ", " });
+    });
+    const mail = r.links?.find((l) => l.kind === "mail");
+    const open = r.links?.find((l) => l.kind === "paper");
+    const access = mail ? ul("Request the manuscript", mail.url, { size: 9.5 }) : open ? ul(open.label, open.url, { size: 9.5 }) : undefined;
+    const code = r.links?.find((l) => l.kind === "github");
+    flow.placeKeep(
+      [
+        ...(i > 0 ? [flow.spacer(4)] : []),
+        flow.text([...authorRuns, { text: ". " }, { text: `${r.title}. `, font: "Times-Italic", color: BLACK }], { ...body, align: "left" }),
+      ],
+      [
+        flow.text([{ text: `${[r.venue, r.statusNote].filter(Boolean).join(". ").replace(/\.?$/, ".")}  `, size: 9.5, font: "Times-Italic", color: GREY }, ...(access ? [access] : []), ...(code ? [{ text: "  ·  ", size: 9.5 } as Run, ul(code.label, code.url, { size: 9.5 })] : [])], { ...body, size: 9.5 }),
+      ],
+    );
+  });
+  RESEARCH_PROJECT_IDS.forEach((id) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    const first = links[0];
+    const n = RESEARCH_FULL_BULLETS[id];
+    if (n) {
+      const bullets = p.bullets.slice(0, n).map((b) => flow.bullet(b, bulletStyle));
+      flow.placeKeep(
+        [
+          flow.spacer(4),
+          flow.dateLine(
+            [first ? ul(p.title, first.url, { font: "Times-Bold" }) : { text: p.title, font: "Times-Bold" }],
+            [{ text: p.statusNote ?? "" }],
+            bold,
+            { ...italic, size: 9.5 },
+          ),
+          flow.text(p.stack, italic),
+          ...bullets.slice(0, 1),
+        ],
+        [...bullets.slice(1), ...(links.length ? [flow.text(linkRuns(links), { ...body, size: 9.5 })] : [])],
+      );
+      return;
+    }
+    flow.placeKeep([
+      flow.spacer(3),
+      flow.dateLine(
+        [first ? ul(p.title, first.url, { font: "Times-Bold" }) : { text: p.title, font: "Times-Bold" }, { text: `  ${p.tags.slice(0, 3).join(", ")}`, font: "Times-Italic", color: GREY, size: 9.5 }],
+        [{ text: p.statusNote ?? (p.status ? p.status.replace("-", " ") : "") }],
+        bold,
+        { ...italic, size: 9.5 },
+      ),
+      flow.text(linkRuns(links), { ...body, size: 9.5 }),
+    ]);
   });
 
   // ---- Projects ----

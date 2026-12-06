@@ -123,17 +123,27 @@ function Work() {
       {otherProjects.length > 0 && (
         <section className="more-projects" aria-labelledby="more-projects-title">
           <div className="wrap">
-            <div className="mp-title rv">
-              <h3 id="more-projects-title">
-                More <em>projects</em>
-              </h3>
-              <span>{countWord(otherProjects.length)} smaller builds</span>
-            </div>
-            <div className="rv">
-              {otherProjects.map((project) => (
-                <ProjectRow key={project.id} project={project} />
-              ))}
-            </div>
+            {/* Collapsed by default so the long list does not crowd the featured work. */}
+            <details className="mp-details rv">
+              <summary className="mp-title">
+                <h3 id="more-projects-title">
+                  More <em>projects</em>
+                </h3>
+                <span className="mp-side">
+                  <span className="mp-count">{countWord(otherProjects.length)} smaller builds</span>
+                  <span className="btn sm mp-toggle" aria-hidden="true">
+                    <span className="when-closed">Show all</span>
+                    <span className="when-open">Hide</span>
+                    <span className="arrow">↓</span>
+                  </span>
+                </span>
+              </summary>
+              <div className="mp-list">
+                {otherProjects.map((project) => (
+                  <ProjectRow key={project.id} project={project} />
+                ))}
+              </div>
+            </details>
           </div>
         </section>
       )}

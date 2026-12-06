@@ -161,6 +161,7 @@ export function gridSpans(count: number): number[] {
 export const researchStatusLabel: Record<ResearchStatus, string> = {
   "under-review": "Under peer review",
   "preprint-draft": "Preprint in draft",
+  preprint: "Preprint on SSRN",
   published: "Published",
 };
 

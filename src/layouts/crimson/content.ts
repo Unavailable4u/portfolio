@@ -60,7 +60,7 @@ export const doCards = [
   { icon: "api", title: "Backend & APIs", text: "FastAPI services, Postgres, queues and sandboxes that hold up in use." },
   { icon: "ml", title: "ML research", text: "Lightweight signal classification and governed code-evolution experiments." },
   { icon: "chip", title: "Embedded / ESP32", text: "Voice-and-vision device work for the MedSophia MaterniBot." },
-  { icon: "team", title: "Product & team leadership", text: "Co-founder of three early-stage teams; mentor in Technovation Girls." },
+  { icon: "team", title: "Product & team leadership", text: "Co-founder of two early-stage teams; mentor in Technovation Girls." },
 ];
 
 export const steps = [
@@ -169,6 +169,7 @@ export const primaryLink = (p: ProjectItem): ProjectLink | undefined => p.links?
 export const researchStatusLabel: Record<ResearchStatus, string> = {
   "under-review": "Under peer review",
   "preprint-draft": "Preprint in draft",
+  preprint: "Preprint on SSRN",
   published: "Published",
 };
 

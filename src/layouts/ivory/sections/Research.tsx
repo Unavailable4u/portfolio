@@ -15,10 +15,18 @@ function Research() {
 
         {research.map((paper) => {
           const mail = paper.links?.find((l) => l.kind === "mail");
+          const paperLink = paper.links?.find((l) => l.kind === "paper");
+          const code = paper.links?.find((l) => l.kind === "github");
+          // Papers under review are shared by email; public preprints link straight to the paper.
+          const action = mail
+            ? { link: mail, note: "Manuscript available on request while under review.", cta: "Request manuscript" }
+            : paperLink
+              ? { link: paperLink, note: paper.statusNote, cta: paperLink.label }
+              : undefined;
           return (
             <article key={paper.id} className="paper rv">
               <div className="paper-meta">
-                <span>Dept. of ETE, RUET</span>
+                <span>{paper.venue ?? "Research paper"}</span>
                 <span className="st">Status: {researchStatusLabel[paper.status]}</span>
               </div>
               <h3>{paper.title}</h3>
@@ -30,9 +38,9 @@ function Research() {
                   </Fragment>
                 ))}
               </p>
-              <p className="aff">{paper.affiliation}</p>
+              {paper.affiliation && <p className="aff">{paper.affiliation}</p>}
 
-              <div className="rgrid">
+              <div className={`rgrid${paper.stats.length === 0 ? " solo" : ""}`}>
                 <div className="abstract">
                   <h4>Abstract</h4>
                   {sentences(paper.summary).map((text) => (
@@ -44,28 +52,37 @@ function Research() {
                     ))}
                   </div>
                 </div>
-                <div>
-                  <h4>Key results</h4>
-                  <ul className="res">
-                    {paper.stats.map((stat) => (
-                      <li key={stat.label}>
-                        <b>{stat.value}</b>
-                        {stat.label}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                {paper.stats.length > 0 && (
+                  <div>
+                    <h4>Key results</h4>
+                    <ul className="res">
+                      {paper.stats.map((stat) => (
+                        <li key={stat.label}>
+                          <b>{stat.value}</b>
+                          {stat.label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
-              {mail && (
+              {action && (
                 <div className="paper-foot">
-                  <p>Manuscript available on request while under review.</p>
-                  <a className="btn sm" href={mail.url} {...linkProps(mail.url)}>
-                    Request manuscript{" "}
-                    <span className="arrow" aria-hidden="true">
-                      →
-                    </span>
-                  </a>
+                  <p>{action.note}</p>
+                  <span className="pf-actions">
+                    {code && (
+                      <a className="btn sm" href={code.url} {...linkProps(code.url)}>
+                        View code
+                      </a>
+                    )}
+                    <a className="btn sm" href={action.link.url} {...linkProps(action.link.url)}>
+                      {action.cta}{" "}
+                      <span className="arrow" aria-hidden="true">
+                        →
+                      </span>
+                    </a>
+                  </span>
                 </div>
               )}
             </article>

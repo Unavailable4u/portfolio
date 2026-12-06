@@ -147,7 +147,7 @@ export interface Milestone {
   detail?: string;
 }
 
-export type ResearchStatus = "under-review" | "preprint-draft" | "published";
+export type ResearchStatus = "under-review" | "preprint-draft" | "preprint" | "published";
 
 export interface ResearchItem {
   id: string;
@@ -155,7 +155,11 @@ export interface ResearchItem {
   authors: string[];
   /** Exact entry in `authors` to emphasise. */
   highlightAuthor: string;
-  affiliation: string;
+  /** Short label shown above the title, e.g. "Dept. of ETE, RUET" or "SSRN". */
+  venue?: string;
+  /** Id of the research project in projects.ts this paper comes from. That project is then not listed again as ongoing research. */
+  projectId?: string;
+  affiliation?: string;
   status: ResearchStatus;
   statusNote: string;
   summary: string;

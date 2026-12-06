@@ -2,6 +2,7 @@ import { education } from "../../data/education";
 import { experience } from "../../data/experience";
 import { profile } from "../../data/profile";
 import { projects } from "../../data/projects";
+import { research } from "../../data/research";
 import type { ProjectItem, ProjectLink, ProjectStatus, ResearchStatus } from "../../types";
 
 // Facts (links, status, stats, dates, authors, skills, certificates) come from src/data/.
@@ -69,7 +70,7 @@ export const facts = [
 /* ── Projects ───────────────────────────────────────────────────── */
 
 /** The three large cards, in order. Research projects (such as FBEBC) are never listed here. */
-export const featuredIds = ["minime", "medsophia", "focusos"];
+export const featuredIds = ["minime", "medsophia", "minilocker"];
 
 const byId = (id: string) => projects.find((p) => p.id === id);
 const listed = projects.filter((p) => p.category !== "research");
@@ -78,7 +79,7 @@ export const featuredProjects = featuredIds.map(byId).filter((p): p is ProjectIt
 /** Every other project becomes a row under "More projects". */
 export const otherProjects = listed.filter((p) => !featuredIds.includes(p.id));
 /** Ongoing research that has no paper yet, shown in the Research section. */
-export const ongoingResearch = projects.filter((p) => p.category === "research");
+export const ongoingResearch = projects.filter((p) => p.category === "research" && !research.some((r) => r.projectId === p.id));
 
 /** Short copy written for this design. Anything missing here falls back to the data file. */
 const copy: Record<string, { title?: string; blurb: string; stack?: string }> = {
@@ -169,6 +170,7 @@ export const extraLinks = (p: ProjectItem): ProjectLink[] => p.links?.slice(1) ?
 export const researchStatusLabel: Record<ResearchStatus, string> = {
   "under-review": "Under peer review",
   "preprint-draft": "Preprint in draft",
+  preprint: "Preprint on SSRN",
   published: "Published",
 };
 

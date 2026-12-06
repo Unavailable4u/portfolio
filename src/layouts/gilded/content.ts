@@ -185,6 +185,7 @@ export const primaryLink = (p: ProjectItem): ProjectLink | undefined => p.links?
 export const researchStatusLabel: Record<ResearchStatus, string> = {
   "under-review": "Under peer review",
   "preprint-draft": "Preprint in draft",
+  preprint: "Preprint on SSRN",
   published: "Published",
 };
 
@@ -212,7 +213,7 @@ export const focusAreas = [
   { icon: "signal", title: "ML & signal research", text: "Lightweight models, honest evaluation" },
   { icon: "chip", title: "Embedded / ESP32", text: "Voice-and-vision companion hardware" },
   { icon: "heart", title: "Healthcare AI", text: "Safer care continuity, not diagnosis" },
-  { icon: "team", title: "Team & product leadership", text: "Three early-stage teams co-founded" },
+  { icon: "team", title: "Team & product leadership", text: "Two early-stage teams co-founded" },
 ];
 
 export const tools = [

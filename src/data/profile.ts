@@ -13,7 +13,7 @@ export const profile: Profile = {
   siteUrl: "https://shuaib-sayad.vercel.app",
   availability: "Open to internships & entry-level roles",
   summary:
-    "I'm an Electronics & Telecommunication Engineering student at RUET who builds AI systems end to end, from MiniMe, a multi-agent workspace with 70+ specialist agents, and MiniLocker, a sandbox that keeps AI agents' blast radius small and provable, to research on governing LLM-driven code evolution and a co-authored signal-classification paper that is under review. I co-founded three early-stage teams (Next Inc., Silicon-Dioxide and MedSophia Maa42), mentored teams in Technovation Girls, and completed the Aspire Leaders Program as one of 9,362 finalists from 45,228 students. I'm looking for internships and entry-level roles in AI, machine learning and software engineering.",
+    "I'm an Electronics & Telecommunication Engineering student at RUET who builds AI systems end to end, from MiniMe, a multi-agent workspace with 70+ specialist agents, and MiniLocker, a sandbox that keeps AI agents' blast radius small and provable, to research on governing LLM-driven code evolution and a co-authored signal-classification paper that is under review. I co-founded two early-stage teams (Next Inc. and MedSophia Maa42), mentored teams in Technovation Girls, and completed the Aspire Leaders Program as one of 9,362 finalists from 45,228 students. I'm looking for internships and entry-level roles in AI, machine learning and software engineering.",
   now: "Building MiniMe (agents, mobile and a local daemon), ToolForge and Nancy, running the Meeting Loss experiments, writing up the FBEBC research preprint, and prototyping the MedSophia device.",
   languages: [
     { name: "Bangla", level: "Native" },

@@ -52,19 +52,6 @@ export const experience: ExperienceItem[] = [
     ],
   },
   {
-    role: "Co-Founder & Chief Operating Officer",
-    org: "Silicon-Dioxide",
-    orgUrl: "https://www.linkedin.com/company/silicon-dioxide-sio2/",
-    location: "Remote",
-    dateRange: "April 2025 – Present",
-    current: true,
-    bullets: [
-      "Co-founded an early-stage app development team building SecureWave, a women's safety app with real-time SOS alerts, live location sharing, AI-driven threat detection and community support.",
-      "Direct operations and technical direction across Flutter, React Native, AI/ML and cloud technologies.",
-      "Lead outreach for partnerships, investors and beta testers, and set strategy for turning ideas into deployable apps and web platforms.",
-    ],
-  },
-  {
     role: "Machine Learning Intern",
     org: "CodeAlpha",
     orgUrl: "https://www.codealpha.tech",

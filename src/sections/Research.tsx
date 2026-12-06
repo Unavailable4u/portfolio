@@ -12,6 +12,7 @@ import type { ResearchStatus } from "../types";
 const statusLabel: Record<ResearchStatus, string> = {
   "under-review": "Under review",
   "preprint-draft": "Preprint draft",
+  preprint: "Preprint on SSRN",
   published: "Published",
 };
 

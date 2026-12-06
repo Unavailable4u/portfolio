@@ -31,7 +31,6 @@ const heading: HeadingStyle = {
 const RESEARCH: Array<{ id: string; bullets: number; summary?: boolean }> = [
   { id: "fbebc", bullets: 1, summary: true },
   { id: "meeting-loss", bullets: 0, summary: true },
-  { id: "xai-startup-screening", bullets: 0, summary: true },
   { id: "minime", bullets: 1 },
   { id: "medsophia", bullets: 1 },
 ];
@@ -43,7 +42,6 @@ const EXPERIENCE_BULLETS: Record<string, number[]> = {
   // Condensed: one line each for the two non-technical internships.
   "International MUN": [0],
   "Pledge A Smile Foundation": [0],
-  "Silicon-Dioxide": [0],
 };
 
 export function buildAcademic(data: CvData): Built {
@@ -123,10 +121,13 @@ export function buildAcademic(data: CvData): Built {
         flow.text([...authorRuns, { text: ". " }, { text: `${r.title}. `, font: "Times-Italic", color: BLACK }], { ...body, align: "left" }),
       ],
       [
-        flow.text(`${r.affiliation}. ${r.statusNote}`, { ...body, size: 9.5, color: GREY }),
+        flow.text([r.affiliation, r.statusNote].filter(Boolean).join(". ").replace(/\.?$/, "."), { ...body, size: 9.5, color: GREY }),
         flow.text([{ text: "Keywords: ", font: "Times-Bold", size: 9.5 }, { text: r.keywords.join(", "), size: 9.5 }], { ...body, size: 9.5 }),
         ...(r.links?.find((l) => l.kind === "mail")
           ? [flow.text([{ text: "Manuscript: ", font: "Times-Bold", size: 9.5 }, ul("available on request", r.links.find((l) => l.kind === "mail")!.url, { size: 9.5 })], { ...body, size: 9.5 })]
+          : []),
+        ...(r.links?.some((l) => l.kind === "paper" || l.kind === "github")
+          ? [flow.text(linkRuns(r.links.filter((l) => l.kind === "paper" || l.kind === "github")), { ...body, size: 9.5 })]
           : []),
       ],
     );

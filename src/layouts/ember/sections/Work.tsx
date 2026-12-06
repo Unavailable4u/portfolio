@@ -23,7 +23,7 @@ function Work() {
       href: "#experience",
       icon: "brief",
       title: "Experience",
-      text: `Three teams co-founded, an ML internship and community roles across ${experience.length} listed positions.`,
+      text: `Two teams co-founded, an ML internship and community roles across ${experience.length} listed positions.`,
       more: "See experience",
     },
   ];

@@ -106,7 +106,6 @@ export const projects: ProjectItem[] = [
     title: "FocusOS",
     summary: "A local-first desktop productivity suite with focus sessions, tasks, budgeting, a code-capable journal and analytics.",
     stack: "Python, Flet (Flutter-based desktop UI), SQLite",
-    featured: true,
     status: "active",
     bullets: [
       "Combines a Pomodoro timer, an Eisenhower-matrix task manager, an expense and budget tracker, a journal and a live analytics dashboard, all stored locally in SQLite.",
@@ -166,6 +165,7 @@ export const projects: ProjectItem[] = [
     summary:
       "A sandbox for AI agents that keeps what they can break small, visible and provable, with a Blast Radius report measured from a tamper-evident ledger.",
     stack: "Python, FastAPI, Docker, Chromium sandbox, React",
+    featured: true,
     status: "completed",
     note: "Built by me for the Vultr Agent Rush hackathon: backend, sandbox, ledger, Attack Lab, tests and film. Co-founder Shaikh Md Abu Ahad restyled the UI and published the submission on his GitHub.",
     stats: [{ value: "9", label: "Blast Radius dimensions" }],
@@ -240,6 +240,9 @@ export const projects: ProjectItem[] = [
     ],
     tags: ["Python", "MCP", "AI agents", "AI safety"],
     links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/toolforge" }],
+    media: {
+      thumbnail: "/projects/toolforge/thumb.webp",
+    },
   },
   {
     id: "nancy",
@@ -258,6 +261,9 @@ export const projects: ProjectItem[] = [
     ],
     tags: ["Rust", "Privacy", "Security", "Open source"],
     links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/nancy" }],
+    media: {
+      thumbnail: "/projects/nancy/thumb.webp",
+    },
   },
   {
     id: "films",
@@ -281,6 +287,9 @@ export const projects: ProjectItem[] = [
       { kind: "github", label: "MiniLocker film source", url: "https://github.com/Unavailable4u/minilocker-film" },
       { kind: "github", label: "Next Inc. reel source", url: "https://github.com/Unavailable4u/nextinc-reel" },
     ],
+    media: {
+      thumbnail: "/projects/films/thumb.webp",
+    },
   },
   {
     id: "dashman-escape",
@@ -298,6 +307,9 @@ export const projects: ProjectItem[] = [
       { kind: "live", label: "Play in browser", url: "https://unavailable4u.github.io/DashmanEscape/" },
       { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/DashmanEscape" },
     ],
+    media: {
+      thumbnail: "/projects/dashman-escape/thumb.webp",
+    },
   },
   {
     id: "sever",
@@ -314,6 +326,9 @@ export const projects: ProjectItem[] = [
     tags: ["Unity", "C#", "Game dev", "Blender"],
     // The repo is ApexSingularity1 (the game's earlier working title). Its README says it is private but GitHub shows it public.
     // Add { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/ApexSingularity1" } here if you want it linked.
+    media: {
+      thumbnail: "/projects/sever/thumb.webp",
+    },
   },
   {
     id: "credit-scoring",
@@ -406,12 +421,15 @@ export const projects: ProjectItem[] = [
     stack: "Python, scikit-learn, XGBoost, SHAP",
     category: "research",
     status: "research",
-    statusNote: "Pilot and pre-registration phase",
+    statusNote: "Preprint on SSRN, pilot phase",
     bullets: [
       "Analysis pipeline with one script per step and tests that guard against data leakage.",
       "Raw data is not redistributed and founder-level personal data is never released. Results are not final.",
     ],
     tags: ["Python", "XAI", "SHAP", "Research"],
-    links: [{ kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/xai-startup-screening" }],
+    links: [
+      { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/xai-startup-screening" },
+      { kind: "paper", label: "Preprint on SSRN", url: "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7764839" },
+    ],
   },
 ];
