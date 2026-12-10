@@ -95,3 +95,12 @@ footer[id] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Skill logos: inherit the text colour so they fit every theme. */
+.skill-label{display:inline-flex;align-items:center;gap:.5em;min-width:0}
+.skill-icons{display:inline-flex;align-items:center;gap:.28em;flex:none}
+.skill-ic{width:1.1em;height:1.1em;flex:none;opacity:.92}
+
+/* Quiet text button used in the CV menus and call-to-action blocks of every theme. */
+.cv-preview-link{display:inline-block;margin:6px 0 0;padding:8px 2px;background:none;border:0;border-bottom:1px solid currentColor;color:inherit;font:inherit;font-size:.9em;cursor:pointer;opacity:.85;text-align:left}
+.cv-preview-link:hover,.cv-preview-link:focus-visible{opacity:1}

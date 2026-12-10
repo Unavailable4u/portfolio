@@ -385,3 +385,12 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
   .ivory .cvm{position:static}
   .ivory .cvm-panel{left:16px;right:16px;width:auto;max-width:none;top:calc(100% + 8px)}
 }
+
+/* experience links and logos */
+.ivory .tl .org a{color:inherit;border-bottom:1px solid var(--rule)}
+.ivory .tl .org a:hover{color:var(--accent);border-color:var(--accent)}
+.ivory .xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ivory .xlinks a{display:inline-block;font-size:12.5px;padding:5px 12px;border:1px solid var(--ink);border-radius:999px;color:var(--ink)}
+.ivory .xlinks a:hover{background:var(--ink);color:var(--paper)}
+.ivory .sk3 li .skill-ic{color:var(--green)}
+.ivory .sk3 .core li .skill-ic{color:var(--accent)}

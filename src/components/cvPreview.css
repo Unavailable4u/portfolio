@@ -1,0 +1,24 @@
+/* Self-contained: looks the same in every theme. */
+.cvp-root{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:clamp(0px,2vw,24px);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.cvp-backdrop{position:absolute;inset:0;background:rgba(8,10,14,.78);backdrop-filter:blur(4px)}
+.cvp-panel{position:relative;display:flex;flex-direction:column;width:min(1040px,100%);height:min(100%,940px);background:#12161c;color:#e8ecf1;border:1px solid #2a323d;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.6);outline:none;overflow:hidden}
+.cvp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 8px}
+.cvp-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.cvp-tab{display:inline-flex;align-items:center;gap:8px;font:600 13px/1 inherit;color:#aab4c0;background:transparent;border:1px solid #2a323d;border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.cvp-tab:hover{color:#fff;border-color:#4a5666}
+.cvp-tab.on{color:#0b1114;background:#4cc9c0;border-color:#4cc9c0}
+.cvp-badge{font:700 9.5px/1 inherit;letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:999px;background:rgba(11,17,20,.14)}
+.cvp-tab:not(.on) .cvp-badge{background:rgba(76,201,192,.16);color:#4cc9c0}
+.cvp-actions{display:flex;align-items:center;gap:8px}
+.cvp-btn{display:inline-flex;align-items:center;gap:7px;font:600 13px/1 inherit;color:#e8ecf1;text-decoration:none;border:1px solid #2a323d;border-radius:8px;padding:9px 13px}
+.cvp-btn:hover{border-color:#4cc9c0;color:#4cc9c0}
+.cvp-btn.primary{background:#4cc9c0;border-color:#4cc9c0;color:#0b1114}
+.cvp-btn.primary:hover{background:#6fd9d1;color:#0b1114}
+.cvp-close{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid #2a323d;background:transparent;color:#aab4c0;cursor:pointer;font-size:18px}
+.cvp-close:hover{color:#fff;border-color:#4a5666}
+.cvp-desc{margin:0;padding:0 16px 10px;font-size:12.5px;color:#8b96a3}
+.cvp-frame{flex:1;min-height:0;background:#2a2f37;border-top:1px solid #2a323d}
+.cvp-frame object{display:block;width:100%;height:100%;border:0}
+.cvp-fallback{display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;color:#aab4c0;font-size:14px}
+.cvp-btn:focus-visible,.cvp-tab:focus-visible,.cvp-close:focus-visible{outline:2px solid #4cc9c0;outline-offset:2px}
+@media (max-width:640px){.cvp-root{padding:0}.cvp-panel{border-radius:0;border:0;height:100%}.cvp-btn{padding:9px 10px}}

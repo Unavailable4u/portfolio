@@ -1,5 +1,6 @@
 import { profile } from "../../../data/profile";
 import { cvStyles } from "../../../lib/cv";
+import { openCvPreview } from "../../../lib/cvPreview";
 import Icon from "../Icon";
 
 function Cta() {
@@ -44,6 +45,9 @@ function Cta() {
                   <Icon name="download" />
                 </a>
               ))}
+              <button type="button" className="cv-preview-link" onClick={() => openCvPreview()}>
+                Preview CV
+              </button>
             </div>
           </div>
         </div>

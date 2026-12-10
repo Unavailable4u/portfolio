@@ -24,7 +24,7 @@ const heading: HeadingStyle = {
   color: BLACK,
   spacing: 1.1,
   uppercase: true,
-  before: 8,
+  before: 6.5,
   gap: 1.5,
   after: 3.5,
   rule: { color: BLACK, thickness: 0.6 },
@@ -45,6 +45,9 @@ const PROJECT_IDS = ["minime", "medsophia", "minilocker"];
 const PROJECT_PICKS: Record<string, number[]> = { minime: [0], medsophia: [3], minilocker: [0] };
 /** Minor certificates left off this one-column CV to keep it at two pages (all stay on the site and in the other CVs). */
 const OMIT_CERTS = ["HTML", "Preparatory Online Training on IELTS"];
+/** Links left off this two-page CV (they are all in the Signature CV and on the site). */
+const SKIP_LINK_LABELS = ["Website source"];
+const keepLink = (l: { label: string }) => !SKIP_LINK_LABELS.includes(l.label);
 /** Listed in two lines each (title and links), so every project can be checked without filling the page. */
 const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "toolforge"];
 const SMALL_PROJECT_IDS = ["next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
@@ -117,7 +120,7 @@ export function buildClassic(data: CvData): Built {
       ],
       [
         ...bullets.slice(1),
-        ...(e.links?.length ? [flow.text([{ text: "Links: ", size: 9.5, font: "Times-Italic" }, ...linkRuns(e.links)], { ...body, size: 9.5 })] : []),
+        ...(e.links?.length ? [flow.text([{ text: "Links: ", size: 9.5, font: "Times-Italic" }, ...linkRuns(e.links.filter((l) => keepLink(l) && !(e.org === "MedSophia Maa42" && l.label === "LinkedIn")))], { ...body, size: 9.5 })] : []),
       ],
     );
   });
@@ -185,7 +188,7 @@ export function buildClassic(data: CvData): Built {
   flow.hold(...sectionHeading(flow, "Projects", heading));
   PROJECT_IDS.forEach((id, i) => {
     const p = project(id);
-    const gh = githubLinks(p)[0];
+    const gh = proofLinks(p)[0];
     const bullets = (PROJECT_PICKS[id] ?? [0]).map((k) => flow.bullet(p.bullets[k], bulletStyle));
     flow.placeKeep(
       [
@@ -202,8 +205,8 @@ export function buildClassic(data: CvData): Built {
       ],
       [
         ...bullets.slice(1),
-        ...(proofLinks(p).filter((l) => l.url !== gh?.url).length
-          ? [flow.text(linkRuns(proofLinks(p).filter((l) => l.url !== gh?.url)), { ...body, size: 9.5 })]
+        ...(proofLinks(p).filter((l) => l.url !== gh?.url && keepLink(l)).length
+          ? [flow.text(linkRuns(proofLinks(p).filter((l) => l.url !== gh?.url && keepLink(l))), { ...body, size: 9.5 })]
           : []),
       ],
     );

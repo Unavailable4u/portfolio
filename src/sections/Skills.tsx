@@ -1,5 +1,6 @@
 import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
+import SkillLabel from "../components/SkillLabel";
 import Tag from "../components/Tag";
 import { skills } from "../data/skills";
 
@@ -32,7 +33,7 @@ function Skills() {
                 <p className="text-xs text-text-faint mb-5">{tier.description}</p>
                 <div className="flex flex-wrap gap-2">
                   {tier.items.map((item) => (
-                    <Tag key={item} label={item} tone={tones[i]} />
+                    <Tag key={item} label={<SkillLabel name={item} />} tone={tones[i]} />
                   ))}
                 </div>
               </div>

@@ -3,6 +3,7 @@ import { FiMenu, FiSearch, FiX } from "react-icons/fi";
 import { profile } from "../data/profile";
 import LayoutSwitcher from "../layouts/LayoutSwitcher";
 import { cvStyles } from "../lib/cv";
+import { openCvPreview } from "../lib/cvPreview";
 import { shortcutLabel } from "../lib/platform";
 import { sections } from "../lib/sections";
 import CvMenu from "./CvMenu";
@@ -111,6 +112,16 @@ function Nav({ active, onOpenPalette }: NavProps) {
                   {style.label}
                 </a>
               ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openCvPreview();
+                }}
+                className="font-mono text-xs border border-cyan/40 rounded-sm px-3 py-2 text-cyan hover:border-cyan"
+              >
+                Preview
+              </button>
             </div>
             <button
               type="button"

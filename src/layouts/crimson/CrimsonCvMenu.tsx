@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { useClickOutside } from "../../hooks/useClickOutside";
 import { cvStyles } from "../../lib/cv";
+import { openCvPreview } from "../../lib/cvPreview";
 import Icon from "./Icon";
 
 /** "Download CV" button in the header with a small panel listing the generated CV styles. */
@@ -37,6 +38,9 @@ function CrimsonCvMenu() {
               <Icon name="download" />
             </a>
           ))}
+          <button type="button" className="cv-preview-link" onClick={() => { close(); openCvPreview(); }}>
+            Preview before downloading
+          </button>
         </div>
       )}
     </div>

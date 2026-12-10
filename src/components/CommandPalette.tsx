@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FiArrowRight, FiCopy, FiDownload, FiGithub, FiLinkedin, FiMail, FiSearch } from "react-icons/fi";
+import { FiArrowRight, FiCopy, FiDownload, FiEye, FiGithub, FiLinkedin, FiMail, FiSearch } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { profile } from "../data/profile";
 import { projects } from "../data/projects";
 import { cvStyles } from "../lib/cv";
+import { openCvPreview } from "../lib/cvPreview";
 import { openProject } from "../lib/events";
 import { sections } from "../lib/sections";
 import Modal from "./Modal";
@@ -48,19 +49,29 @@ function CommandPalette({ onClose }: CommandPaletteProps) {
       icon: FiArrowRight,
       run: () => openProject(p.id),
     }));
-    const cvs: Command[] = cvStyles.map((c) => ({
-      id: `cv-${c.id}`,
-      label: `Download CV (${c.label})`,
-      hint: "PDF",
-      keywords: "resume cv download pdf",
-      icon: FiDownload,
-      run: () => {
-        const a = document.createElement("a");
-        a.href = c.file;
-        a.download = "";
-        a.click();
+    const cvs: Command[] = [
+      {
+        id: "cv-preview",
+        label: "Preview CV",
+        hint: "PDF",
+        keywords: "resume cv preview view read pdf",
+        icon: FiEye,
+        run: () => openCvPreview(),
       },
-    }));
+      ...cvStyles.map((c) => ({
+        id: `cv-${c.id}`,
+        label: `Download CV (${c.label})`,
+        hint: "PDF",
+        keywords: "resume cv download pdf",
+        icon: FiDownload,
+        run: () => {
+          const a = document.createElement("a");
+          a.href = c.file;
+          a.download = "";
+          a.click();
+        },
+      })),
+    ];
     const contact: Command[] = [
       {
         id: "email",

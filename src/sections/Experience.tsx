@@ -1,6 +1,7 @@
 import { FiArrowUpRight } from "react-icons/fi";
 import Reveal from "../components/Reveal";
 import SectionHeading from "../components/SectionHeading";
+import ExperienceLinks from "../components/ExperienceLinks";
 import { experience } from "../data/experience";
 
 function Experience() {
@@ -55,6 +56,10 @@ function Experience() {
                       </li>
                     ))}
                   </ul>
+                  <ExperienceLinks
+                    links={item.links}
+                    className="flex flex-wrap gap-2 mt-4 [&_a]:inline-flex [&_a]:items-center [&_a]:font-mono [&_a]:text-xs [&_a]:text-text-dim [&_a]:border [&_a]:border-line [&_a]:rounded-full [&_a]:px-3 [&_a]:py-1.5 [&_a]:transition-colors [&_a:hover]:border-cyan [&_a:hover]:text-cyan"
+                  />
                 </div>
               </Reveal>
             </li>

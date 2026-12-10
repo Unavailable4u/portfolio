@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 interface TagProps {
-  label: string;
+  label: ReactNode;
   tone?: "default" | "strong" | "faint";
 }
 

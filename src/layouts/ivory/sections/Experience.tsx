@@ -1,4 +1,6 @@
+import ExperienceLinks from "../../../components/ExperienceLinks";
 import { experience } from "../../../data/experience";
+import { linkProps } from "../content";
 
 function Experience() {
   return (
@@ -19,13 +21,21 @@ function Experience() {
               </div>
               <h3>{role.role}</h3>
               <p className="org">
-                {role.org} · {role.location}
+                {role.orgUrl ? (
+                  <a href={role.orgUrl} {...linkProps(role.orgUrl)}>
+                    {role.org}
+                  </a>
+                ) : (
+                  role.org
+                )}{" "}
+                · {role.location}
               </p>
               <ul>
                 {role.bullets.map((text) => (
                   <li key={text}>{text}</li>
                 ))}
               </ul>
+              <ExperienceLinks links={role.links} />
             </article>
           ))}
         </div>

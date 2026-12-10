@@ -105,3 +105,14 @@ export const metaKeywords = [
   "FastAPI",
   "React",
 ].join(", ");
+
+/** Four headline numbers from the project data, shared by the CVs that show them. */
+export function keyNumbers(): Array<{ value: string; label: string }> {
+  const compact = (v: string) => v.replace(/\s*\/\s*/, "/");
+  return [
+    { value: projectStat("minime", "agent modules"), label: "agent modules, MiniMe" },
+    { value: projectStat("minime", "tests"), label: "tests, MiniMe" },
+    { value: projectStat("fbebc", "admission gates"), label: "admission gates, FBEBC" },
+    { value: compact(projectStat("spherex-blink", "known-asteroid frames found")), label: "asteroid frames found, SPHEREx" },
+  ];
+}

@@ -23,7 +23,7 @@ export const experience: ExperienceItem[] = [
   {
     role: "Co-Founder & Lead Hardware Engineer",
     org: "MedSophia Maa42",
-    orgUrl: "https://www.linkedin.com/company/maa42/",
+    orgUrl: "https://maa42.com",
     location: "Rajshahi, Bangladesh",
     dateRange: "April 2026 – Present",
     current: true,
@@ -33,6 +33,9 @@ export const experience: ExperienceItem[] = [
       "Lead the hardware for MaterniBot, the ESP32 voice-and-vision companion that extends the care app beyond the screen.",
     ],
     links: [
+      { label: "Website", url: "https://maa42.com" },
+      { label: "LinkedIn", url: "https://www.linkedin.com/company/maa42/" },
+      { label: "Website source", url: "https://github.com/Unavailable4u/maa42" },
       { label: "App source", url: "https://github.com/shaikh-dotcom/Maa42" },
       { label: "MaterniBot source", url: "https://github.com/shaikh-dotcom/maternibot" },
     ],

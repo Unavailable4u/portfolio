@@ -5,7 +5,7 @@
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type PDF, type Run, type TextStyle } from "./kit.ts";
 import { sanitize } from "./text.ts";
-import { contactDetails, linkShown, metaKeywords, projectStat, proofLinks, project, statusLabel, taglineOf, type CvData } from "./data.ts";
+import { contactDetails, keyNumbers, linkShown, metaKeywords, proofLinks, project, statusLabel, taglineOf, type CvData } from "./data.ts";
 
 const ACCENT = "#4CC9C0";
 /** Accent darkened for text on white so labels stay legible in print. */
@@ -34,17 +34,6 @@ const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "Inter
 const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "toolforge", "nancy", "meeting-loss", "xai-startup-screening"];
 /** Titles and links only. */
 const SMALL_PROJECT_IDS = ["next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
-
-/** Four numbers from the project data, shown as tiles under the summary. */
-function keyNumbers(): Array<{ value: string; label: string }> {
-  const compact = (v: string) => v.replace(/\s*\/\s*/, "/");
-  return [
-    { value: projectStat("minime", "agent modules"), label: "agent modules, MiniMe" },
-    { value: projectStat("minime", "tests"), label: "tests, MiniMe" },
-    { value: projectStat("fbebc", "admission gates"), label: "admission gates, FBEBC" },
-    { value: compact(projectStat("spherex-blink", "known-asteroid frames found")), label: "asteroid frames found, SPHEREx" },
-  ];
-}
 
 /** A row of tiles: big number, small caption, accent bar on top. */
 function statStrip(doc: PDF, flow: Flow, items: Array<{ value: string; label: string }>): Block {

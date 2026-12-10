@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import { FiChevronDown, FiDownload } from "react-icons/fi";
 import { cvStyles } from "../lib/cv";
+import { openCvPreview } from "../lib/cvPreview";
 import { useClickOutside } from "../hooks/useClickOutside";
 import { buttonBase, buttonStyles } from "./buttonStyles";
 
@@ -52,6 +53,17 @@ function CvMenu({ variant }: CvMenuProps) {
               <span className="text-xs text-text-dim">{style.description}</span>
             </a>
           ))}
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              close();
+              openCvPreview();
+            }}
+            className="w-full text-left px-3 py-2.5 mt-1 border-t border-line font-mono text-xs text-cyan hover:bg-bg-card focus-visible:bg-bg-card transition-colors rounded-sm"
+          >
+            Preview before downloading
+          </button>
         </div>
       )}
     </div>

@@ -32,13 +32,11 @@ export const projects: ProjectItem[] = [
     links: [
       { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/MiniMe" },
       { kind: "video", label: "Chat tab film", url: "https://youtu.be/4fNrtf8CX_o" },
-      
       {
         kind: "mail",
         label: "Request demo access",
         url: "mailto:sayadssb@gmail.com?subject=MiniMe%20demo%20access",
       },
-      { kind: "docs", label: "Project book", url: "https://minimebook.vercel.app/" },
     ],
     media: {
       thumbnail: "/projects/minime/logo.svg",
@@ -95,6 +93,8 @@ export const projects: ProjectItem[] = [
     ],
     tags: ["React", "Firebase", "FastAPI", "ESP32", "Healthcare AI"],
     links: [
+      { kind: "live", label: "Website", url: "https://maa42.com" },
+      { kind: "github", label: "Website source", url: "https://github.com/Unavailable4u/maa42" },
       { kind: "github", label: "App", url: "https://github.com/shaikh-dotcom/Maa42" },
       { kind: "github", label: "MaterniBot backend", url: "https://github.com/shaikh-dotcom/maternibot" },
       { kind: "video", label: "Watch demo", url: "/projects/medsophia/demo.mp4" },

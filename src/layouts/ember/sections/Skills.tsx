@@ -1,3 +1,4 @@
+import SkillLabel from "../../../components/SkillLabel";
 import { skills } from "../../../data/skills";
 import { skillLevels } from "../content";
 
@@ -32,7 +33,7 @@ function Skills() {
                 <div className="tags">
                   {tier.items.map((item) => (
                     <span key={item} className="tag">
-                      {item}
+                      <SkillLabel name={item} />
                     </span>
                   ))}
                 </div>

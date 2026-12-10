@@ -334,3 +334,9 @@ html[data-layout="ember"]{scroll-behavior:auto}
 .ember .cvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .ember .cvrow .lab{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .ember .cta-bar .txt{min-width:0}
+
+/* experience links and logos */
+.ember .xlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ember .xlinks a{display:inline-block;font-family:var(--mono);font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.ember .xlinks a:hover{border-color:var(--accent);color:var(--accent)}
+.ember .tier .tag .skill-ic{color:var(--accent)}

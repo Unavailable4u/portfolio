@@ -11,7 +11,7 @@ Built with React 19, TypeScript, Vite, Tailwind CSS v4 and Framer Motion. Deploy
 - Certificates grid with a lightbox, verification links and a competitions tab
 - Skills grouped by depth, a milestone timeline and a live GitHub contribution graph
 - Command palette (`Ctrl/⌘ + K`), scroll progress bar, active-section nav and section-aware tab titles
-- **Auto-generated CVs.** Three PDF styles (Classic, Modern, Academic) are built from the same data files as the site, so they can never drift apart
+- **Auto-generated CVs.** Four PDF styles (Signature, the full recommended one, plus Classic, Modern and Academic, each two pages), with an in-site preview, are built from the same data files as the site, so they can never drift apart
 - **Portfolio styles.** The site currently shows one style, Ivory. Midnight, Gilded, Crimson and Ember are built and parked in `src/layouts/registry.ts` (`parkedLayouts`), and the style-switcher button hides itself while only one style is live. Move a style into `layouts` to bring it back; the switcher returns automatically once there are two or more
 - Custom 404, Open Graph preview image, sitemap and structured data
 - Self-hosted fonts and Vercel Analytics
