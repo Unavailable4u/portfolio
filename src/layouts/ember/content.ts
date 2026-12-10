@@ -61,7 +61,7 @@ const copy: Record<string, ProjectCopy> = {
   medsophia: {
     title: "MedSophia Maa42 & MaterniBot",
     summary:
-      "AI-assisted maternal care and 42-day postpartum recovery, from a care-circle app to an ESP32 voice-and-vision companion device. Team project with co-founder Shaikh Md Abu Ahad (source on his GitHub).",
+      "AI-assisted maternal care and 42-day postpartum recovery, from a care-circle app to an ESP32 voice-and-vision companion device for mothers, partners and clinicians.",
   },
   focusos: {
     summary:
@@ -69,7 +69,7 @@ const copy: Record<string, ProjectCopy> = {
   },
   "spherex-blink": {
     summary:
-      "Blink comparator for NASA SPHEREx images. Pulls FITS cutouts from NASA/IPAC IRSA and groups them by epoch and bandpass; browser viewer under construction.",
+      "Browser blink comparator for NASA SPHEREx images. Pulls FITS cutouts from NASA/IPAC IRSA, groups them by epoch and bandpass, and flickers between epochs to reveal moving objects.",
   },
   "credit-scoring": {
     summary:

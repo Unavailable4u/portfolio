@@ -10,9 +10,9 @@ export const experience: ExperienceItem[] = [
     dateRange: "Present",
     current: true,
     bullets: [
-      "Co-founded an innovation lab and full-stack technology partner offering web and app development, enterprise SaaS, and AI/LLM solutions, with hubs in Rajshahi and Pennsylvania, USA.",
-      "Oversee day-to-day operations and coordinate the three-person team across the company website and its work: the flagship AI product MiniMe, plus SPHEREx Blink and MiniLocker (my build), both completed in 2026.",
-      "Publish the company's public record: project case studies, films on YouTube, a studio page with the team, and a careers page.",
+      "Co-founded an innovation lab and full-stack technology partner delivering web and app development, enterprise SaaS and AI/LLM solutions, with hubs in Rajshahi and Pennsylvania, USA.",
+      "Run day-to-day operations for a three-person team shipping across AI, research and the web: MiniMe, the flagship multi-agent AI workspace, plus MiniLocker and SPHEREx Blink, both completed in 2026.",
+      "Maintain the company's public record: project case studies, films on YouTube, a studio page with the team, and a careers page.",
     ],
     links: [
       { label: "Studio (team)", url: "https://www.wearenext.tech/studio.html" },
@@ -29,8 +29,8 @@ export const experience: ExperienceItem[] = [
     current: true,
     bullets: [
       "Building an AI-assisted maternal health platform for pregnancy and postpartum care that helps mothers track symptoms, recognise danger signs and know when to seek human medical support.",
-      "Focus is safer care continuity beyond hospital visits, not diagnosis.",
-      "Work on the ESP32-based MaterniBot device side and contribute to the app and its FastAPI backend.",
+      "Focused on safer care continuity beyond hospital visits, not on diagnosis.",
+      "Lead the hardware for MaterniBot, the ESP32 voice-and-vision companion that extends the care app beyond the screen.",
     ],
     links: [
       { label: "App source", url: "https://github.com/shaikh-dotcom/Maa42" },

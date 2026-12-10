@@ -51,6 +51,18 @@ export function linkShown(l: { label: string; url: string }): { label: string; s
   return shown.length <= 44 ? { label: l.label, shown } : { label: l.label };
 }
 
+/** One line saying what a project is, for compact CV lists. */
+export function taglineOf(p: ProjectItem): string {
+  return p.tagline ?? p.summary;
+}
+
+/** A stat's value, looked up by project and label so the CV numbers always match the site. */
+export function projectStat(id: string, label: string): string {
+  const found = project(id).stats?.find((s) => s.label === label);
+  if (!found) throw new Error(`Stat "${label}" not found on project "${id}"`);
+  return found.value;
+}
+
 export function githubLinks(p: ProjectItem): ProjectLink[] {
   return (p.links ?? []).filter((l) => l.kind === "github");
 }

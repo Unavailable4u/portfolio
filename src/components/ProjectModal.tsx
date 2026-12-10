@@ -94,7 +94,10 @@ function ProjectModal({ project, onClose }: ProjectModalProps) {
       )}
 
       <div className="p-6 md:p-10">
-        <div className="flex items-center gap-3 mb-4">{project.status && <StatusBadge status={project.status} />}</div>
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          {project.status && <StatusBadge status={project.status} />}
+          {project.team && <span className="font-mono text-[11px] uppercase tracking-wide text-text-faint">{project.team}</span>}
+        </div>
         <h3 className="font-display text-2xl md:text-3xl font-semibold tracking-tight mb-3 pr-10">{project.title}</h3>
         <p className="text-text-dim mb-2 leading-relaxed">{project.summary}</p>
         <p className="font-mono text-xs text-text-faint mb-6">{project.stack}</p>

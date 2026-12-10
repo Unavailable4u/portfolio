@@ -87,8 +87,12 @@ export interface ProjectItem {
   /** Short status line for ongoing research, e.g. "Preprint in draft". */
   statusNote?: string;
   stats?: ProjectStat[];
-  /** Honest context such as team attribution. */
+  /** A caveat worth knowing about the project itself (maturity, data, limits). Not for saying who built what. */
   note?: string;
+  /** Short team label shown quietly beside the status, e.g. "Next Inc. team". Keep it to a few words. */
+  team?: string;
+  /** One line, about 90 characters at most, used where the CVs list a project compactly. Falls back to `summary`. */
+  tagline?: string;
   links?: ProjectLink[];
   media?: ProjectMedia;
 }

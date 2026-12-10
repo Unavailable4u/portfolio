@@ -3,7 +3,7 @@
  * and research come first; experience is condensed.
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
-import { certificateUrl, contactDetails, metaKeywords, proofLinks, project, statusLabel, type CvData } from "./data.ts";
+import { certificateUrl, contactDetails, metaKeywords, proofLinks, project, statusLabel, taglineOf, type CvData } from "./data.ts";
 import { linkRuns, ul } from "./links.ts";
 
 const BLACK = "#000000";
@@ -29,13 +29,17 @@ const heading: HeadingStyle = {
 
 /** Research projects in display order, with how many bullets to show. */
 const RESEARCH: Array<{ id: string; bullets: number; summary?: boolean }> = [
-  { id: "fbebc", bullets: 1, summary: true },
+  { id: "fbebc", bullets: 0, summary: true },
   { id: "meeting-loss", bullets: 0, summary: true },
-  { id: "minime", bullets: 1 },
-  { id: "medsophia", bullets: 1 },
+  { id: "minime", bullets: 0, summary: true },
+  { id: "medsophia", bullets: 0, summary: true },
 ];
 /** Listed after the research, each title and link clickable. */
-const OTHER_PROJECT_IDS = ["minilocker", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "nancy"];
+const OTHER_PROJECT_IDS = ["minilocker", "spherex-blink", "toolforge", "nancy", "next-inc-immersive", "next-inc-website"];
+/** Listed on one line (title and links only) to keep the CV at two pages. */
+const COMPACT_OTHER_IDS = ["next-inc-immersive", "next-inc-website"];
+/** Minor certificates left off this CV to stay at two pages (they remain on the site and in the other CVs). */
+const OMIT_CERTS = ["HTML", "Preparatory Online Training on IELTS"];
 const MAX_EXPERIENCE_BULLETS = 2;
 const EXPERIENCE_BULLETS: Record<string, number[]> = {
   "MedSophia Maa42": [0, 2],
@@ -162,27 +166,35 @@ export function buildAcademic(data: CvData): Built {
     );
   });
 
-  // Other projects, every title and link clickable.
-  const otherRuns: Run[] = [];
-  OTHER_PROJECT_IDS.forEach((id, i) => {
+  // Other projects: one line each saying what it is, every title and link clickable.
+  flow.place(flow.spacer(4.5), flow.text("Other projects", { ...bold, size: 9.5 }));
+  OTHER_PROJECT_IDS.filter((id) => !COMPACT_OTHER_IDS.includes(id)).forEach((id) => {
     const p = project(id);
     const links = proofLinks(p);
-    if (i > 0) otherRuns.push({ text: "  ·  ", size: 9.5 });
-    otherRuns.push(links[0] ? ul(p.title, links[0].url, { size: 9.5, font: "Times-Bold" }) : { text: p.title, size: 9.5, font: "Times-Bold" });
+    const runs: Run[] = [
+      links[0] ? ul(p.title, links[0].url, { size: 9.5, font: "Times-Bold" }) : { text: p.title, size: 9.5, font: "Times-Bold" },
+      ...(p.team ? [{ text: ` (${p.team})`, size: 9.5, font: "Times-Italic", color: GREY } as Run] : []),
+      { text: `. ${taglineOf(p).replace(/\.+$/, "")}.`, size: 9.5 },
+    ];
     if (links.length > 1) {
-      otherRuns.push({ text: " (", size: 9.5 });
+      runs.push({ text: " (", size: 9.5 });
       links.slice(1).forEach((l, k) => {
-        if (k > 0) otherRuns.push({ text: ", ", size: 9.5 });
-        otherRuns.push(ul(l.label.toLowerCase(), l.url, { size: 9.5 }));
+        if (k > 0) runs.push({ text: ", ", size: 9.5 });
+        runs.push(ul(l.label.toLowerCase(), l.url, { size: 9.5 }));
       });
-      otherRuns.push({ text: ")", size: 9.5 });
+      runs.push({ text: ")", size: 9.5 });
     }
+    flow.place(flow.spacer(1.5), flow.text(runs, { ...body, size: 9.5 }));
   });
-  flow.place(
-    flow.spacer(4.5),
-    flow.text([{ text: "Other projects: ", font: "Times-Bold", size: 9.5 }, ...otherRuns], { ...body, size: 9.5 }),
-    flow.text("Next Inc. team projects: SPHEREx Blink, Immersive, the website. MiniLocker's core is my work; Shaikh Md Abu Ahad restyled its UI.", { ...italic, size: 9 }),
-  );
+  const compactRuns: Run[] = [{ text: "Next Inc. company sites: ", size: 9.5 }];
+  COMPACT_OTHER_IDS.forEach((id, i) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    if (i > 0) compactRuns.push({ text: "  ·  ", size: 9.5 });
+    compactRuns.push(links[0] ? ul(p.title, links[0].url, { size: 9.5, font: "Times-Bold" }) : { text: p.title, size: 9.5, font: "Times-Bold" });
+    if (links.length > 1) compactRuns.push({ text: ` (${links.slice(1).map((l) => l.label.toLowerCase()).join(", ")})`, size: 9.5 });
+  });
+  flow.place(flow.spacer(1.5), flow.text(compactRuns, { ...body, size: 9.5 }));
 
   // ---- Experience ----
   flow.hold(...sectionHeading(flow, "Experience", heading));
@@ -201,7 +213,7 @@ export function buildAcademic(data: CvData): Built {
   });
 
   // ---- Certifications & Training ----
-  const creds = data.certifications.filter((x) => x.category === "credential");
+  const creds = data.certifications.filter((x) => x.category === "credential" && !OMIT_CERTS.some((n) => x.name.startsWith(n)));
   const credBlocks = creds.map((x) =>
     flow.dateLine(
       [certificateUrl(x) ? ul(x.name, certificateUrl(x)!, { font: "Times-Roman" }) : { text: x.name, font: "Times-Roman" }, { text: `, ${x.issuer}`, font: "Times-Italic", color: GREY }],

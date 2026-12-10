@@ -4,7 +4,7 @@
  * and right-aligned dates.
  */
 import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
-import { certificateUrl, contactDetails, displayUrl, githubLinks, metaKeywords, proofLinks, project, type CvData } from "./data.ts";
+import { certificateUrl, contactDetails, displayUrl, githubLinks, metaKeywords, proofLinks, project, taglineOf, type CvData } from "./data.ts";
 import { linkRuns, ul } from "./links.ts";
 
 const BLACK = "#000000";
@@ -34,17 +34,23 @@ const heading: HeadingStyle = {
 const EXPERIENCE_BULLETS: Record<string, number[]> = {
   // Skip the "not diagnosis" caveat line to make room for the hardware work.
   "MedSophia Maa42": [0, 2],
+  // One line each for the two non-technical internships.
+  "International MUN": [0],
+  "Pledge A Smile Foundation": [0],
 };
 const MAX_EXPERIENCE_BULLETS = 2;
 
 const PROJECT_IDS = ["minime", "medsophia", "minilocker"];
-const PROJECT_BULLETS: Record<string, number> = { minime: 2, medsophia: 2, minilocker: 1 };
+/** Each project opens with its summary (what it is); these are the supporting bullets (how it works), by index. */
+const PROJECT_PICKS: Record<string, number[]> = { minime: [0], medsophia: [3], minilocker: [0] };
+/** Minor certificates left off this one-column CV to keep it at two pages (all stay on the site and in the other CVs). */
+const OMIT_CERTS = ["HTML", "Preparatory Online Training on IELTS"];
 /** Listed in two lines each (title and links), so every project can be checked without filling the page. */
-const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge"];
-const SMALL_PROJECT_IDS = ["credit-scoring", "handwriting", "discord-uploader"];
+const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "toolforge"];
+const SMALL_PROJECT_IDS = ["next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
 /** Research projects with no paper of their own: FBEBC in full, the rest in two lines. The XAI study sits under its paper. */
 const RESEARCH_PROJECT_IDS = ["fbebc", "meeting-loss"];
-const RESEARCH_FULL_BULLETS: Record<string, number> = { fbebc: 1 };
+const RESEARCH_FULL_BULLETS: Record<string, number> = { fbebc: 0 };
 
 
 export function buildClassic(data: CvData): Built {
@@ -83,6 +89,9 @@ export function buildClassic(data: CvData): Built {
     flow.spacer(3),
     flow.items(contact, { text: " | ", color: GREY }, { ...body, size: 9, align: "center" }),
   );
+
+  // ---- Profile ----
+  flow.place(...sectionHeading(flow, "Profile", heading), flow.text(profile.summary, { ...body, align: "left" }));
 
   // ---- Education ----
   flow.hold(...sectionHeading(flow, "Education", heading));
@@ -140,7 +149,7 @@ export function buildClassic(data: CvData): Built {
     const links = proofLinks(p);
     const first = links[0];
     const n = RESEARCH_FULL_BULLETS[id];
-    if (n) {
+    if (n !== undefined) {
       const bullets = p.bullets.slice(0, n).map((b) => flow.bullet(b, bulletStyle));
       flow.placeKeep(
         [
@@ -152,6 +161,7 @@ export function buildClassic(data: CvData): Built {
             { ...italic, size: 9.5 },
           ),
           flow.text(p.stack, italic),
+          flow.text(p.summary, body),
           ...bullets.slice(0, 1),
         ],
         [...bullets.slice(1), ...(links.length ? [flow.text(linkRuns(links), { ...body, size: 9.5 })] : [])],
@@ -166,6 +176,7 @@ export function buildClassic(data: CvData): Built {
         bold,
         { ...italic, size: 9.5 },
       ),
+      flow.text(taglineOf(p), { ...body, size: 9.5 }),
       flow.text(linkRuns(links), { ...body, size: 9.5 }),
     ]);
   });
@@ -175,8 +186,7 @@ export function buildClassic(data: CvData): Built {
   PROJECT_IDS.forEach((id, i) => {
     const p = project(id);
     const gh = githubLinks(p)[0];
-    const n = PROJECT_BULLETS[id] ?? 1;
-    const bullets = p.bullets.slice(0, n).map((b) => flow.bullet(b, bulletStyle));
+    const bullets = (PROJECT_PICKS[id] ?? [0]).map((k) => flow.bullet(p.bullets[k], bulletStyle));
     flow.placeKeep(
       [
         ...(i > 0 ? [flow.spacer(4)] : []),
@@ -186,7 +196,8 @@ export function buildClassic(data: CvData): Built {
           bold,
           { ...body, size: 9.5 },
         ),
-        flow.text(p.stack, italic),
+        flow.text(p.summary, body),
+        flow.text([p.stack, p.team].filter(Boolean).join("  |  "), { ...italic, size: 9.5 }),
         ...bullets.slice(0, 1),
       ],
       [
@@ -194,7 +205,6 @@ export function buildClassic(data: CvData): Built {
         ...(proofLinks(p).filter((l) => l.url !== gh?.url).length
           ? [flow.text(linkRuns(proofLinks(p).filter((l) => l.url !== gh?.url)), { ...body, size: 9.5 })]
           : []),
-        ...(p.note ? [flow.text(p.note, { ...italic, size: 9.5 })] : []),
       ],
     );
   });
@@ -209,12 +219,13 @@ export function buildClassic(data: CvData): Built {
         flow.spacer(3),
         flow.dateLine(
           [first ? ul(p.title, first.url, { font: "Times-Bold" }) : { text: p.title, font: "Times-Bold" }, { text: `  ${p.tags.slice(0, 3).join(", ")}`, font: "Times-Italic", color: GREY, size: 9.5 }],
-          [{ text: p.statusNote ?? (p.status ? p.status.replace("-", " ") : "") }],
+          [{ text: [p.statusNote ?? (p.status ? p.status.replace("-", " ") : ""), p.team].filter(Boolean).join("  |  ") }],
           bold,
           { ...italic, size: 9.5 },
         ),
+        flow.text(taglineOf(p), { ...body, size: 9.5 }),
       ],
-      [flow.text(linkRuns(links), { ...body, size: 9.5 }), ...(p.note ? [flow.text(p.note, { ...italic, size: 9.5 })] : [])],
+      [flow.text(linkRuns(links), { ...body, size: 9.5 })],
     );
   });
   flow.place(
@@ -235,7 +246,7 @@ export function buildClassic(data: CvData): Built {
   // ---- Honors & Certifications ----
   flow.hold(...sectionHeading(flow, "Honors & Certifications", heading));
   const honorBlocks = data.honors.map((h) => flow.dateLine([h.url ? ul(h.name, h.url) : { text: h.name }], [{ text: h.year }], body, body));
-  const creds = data.certifications.filter((x) => x.category === "credential");
+  const creds = data.certifications.filter((x) => x.category === "credential" && !OMIT_CERTS.some((n) => x.name.startsWith(n)));
   const credRuns: Run[] = [{ text: "Certifications: ", font: "Times-Bold" }];
   creds.forEach((x, i) => {
     const bits = [x.issuer, x.year].filter(Boolean).join(", ");

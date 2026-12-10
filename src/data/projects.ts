@@ -10,7 +10,8 @@ export const projects: ProjectItem[] = [
     id: "minime",
     title: "MiniMe",
     summary:
-      "A multi-agent AI workspace that takes a student project from idea to launch across six stages, with shared memory and one chat in every stage.",
+      "A multi-agent AI workspace that guides a student project from idea to launch across six stages (Notebooks, Research, Plan, Build, Test and Growth), with shared memory and one chat running through every stage.",
+    tagline: "Multi-agent AI workspace taking a project from idea to launch",
     stack: "Python, FastAPI, Next.js / React, PostgreSQL (Supabase), Redis & Vector DB (Upstash)",
     featured: true,
     status: "active",
@@ -56,7 +57,8 @@ export const projects: ProjectItem[] = [
     id: "fbebc",
     title: "FBEBC: Governing LLM-Driven Code Evolution",
     summary:
-      "Research on structurally separating an untrusted LLM proposer from a trusted evaluator, so a self-modifying code agent cannot tamper with its own score.",
+      "Research on letting an LLM improve code safely: an untrusted proposer suggests edits, a trusted evaluator scores them, and six admission gates keep a self-modifying agent from tampering with its own score.",
+    tagline: "Keeping a self-modifying code agent from tampering with its own score",
     stack: "Python, Docker, SQLite, Groq API",
     category: "research",
     status: "research",
@@ -79,16 +81,17 @@ export const projects: ProjectItem[] = [
     id: "medsophia",
     title: "MedSophia Maa42 & MaterniBot",
     summary:
-      "AI-assisted maternal care and 42-day postpartum recovery, from a care-circle app to an ESP32 voice-and-vision companion device.",
+      "AI-assisted care for pregnancy and the 42-day postpartum recovery: a care-circle app for mothers, partners and clinicians, plus MaterniBot, an ESP32 voice-and-vision companion device.",
+    tagline: "AI-assisted pregnancy and postpartum care: app plus ESP32 companion device",
     stack: "React 19, Firebase, Express, Groq · FastAPI, OpenAI, ESP32",
     featured: true,
     status: "in-progress",
-    note: "Team project with co-founder Shaikh Md Abu Ahad. The source is hosted on his GitHub account.",
+    team: "MedSophia Maa42 team",
     bullets: [
+      "Built for safer care between hospital visits: it helps mothers track symptoms, recognise danger signs and know when to seek human medical support. It does not diagnose.",
       "App covers pregnancy-week tracking, a kick counter, mood and breathing tools, SOS, and a care circle with partner sync and clinical oversight.",
       "Stage-aware AI assistant that adapts its guidance to the user's pregnancy week or postpartum day, with safe fallback replies when the model is unavailable.",
-      "MaterniBot backend: FastAPI services for speech-to-text and text-to-speech, camera-based scanning, sensor ingestion, scheduled reminders and a safety layer, built to be tested before the ESP32 hardware arrives.",
-      "As Lead Hardware Engineer I work on the device side and contribute to the app and backend.",
+      "MaterniBot, the ESP32 companion, talks, listens and scans through a FastAPI backend (speech-to-text and text-to-speech, camera scanning, sensor ingestion, scheduled reminders and a safety layer) that can be tested on a laptop before the hardware arrives.",
     ],
     tags: ["React", "Firebase", "FastAPI", "ESP32", "Healthcare AI"],
     links: [
@@ -104,7 +107,9 @@ export const projects: ProjectItem[] = [
   {
     id: "focusos",
     title: "FocusOS",
-    summary: "A local-first desktop productivity suite with focus sessions, tasks, budgeting, a code-capable journal and analytics.",
+    summary:
+      "A local-first desktop productivity suite that keeps focus sessions, tasks, budgeting, a code-capable journal and analytics in one place, with all data stored on the user's own machine.",
+    tagline: "Local-first desktop suite: focus, tasks, budget, journal and analytics",
     stack: "Python, Flet (Flutter-based desktop UI), SQLite",
     status: "active",
     bullets: [
@@ -130,10 +135,11 @@ export const projects: ProjectItem[] = [
     id: "spherex-blink",
     title: "SPHEREx Blink",
     summary:
-      "A browser blink comparator for NASA SPHEREx images, built for the NASA Space Apps 2026 challenge Planet X and SPHEREx.",
+      "A browser blink comparator for NASA SPHEREx images: it flickers between observations of the same patch of sky to reveal moving objects such as asteroids. Made for the NASA Space Apps 2026 challenge Planet X and SPHEREx.",
+    tagline: "Blink comparator that reveals moving objects in NASA SPHEREx sky images",
     stack: "Python, astropy, astroquery, JavaScript",
     status: "completed",
-    note: "Team project with co-founder Shaikh Md Abu Ahad, shipped under Next Inc. for NASA Space Apps 2026.",
+    team: "Next Inc. team",
     stats: [
       { value: "20", label: "real sky fields" },
       { value: "219", label: "frames" },
@@ -163,21 +169,22 @@ export const projects: ProjectItem[] = [
     id: "minilocker",
     title: "MiniLocker",
     summary:
-      "A sandbox for AI agents that keeps what they can break small, visible and provable, with a Blast Radius report measured from a tamper-evident ledger.",
+      "A sandbox for AI agents that keeps what they can break small, visible and provable, with a Blast Radius report measured from a tamper-evident ledger. Made for the Vultr Agent Rush hackathon.",
+    tagline: "Sandbox that keeps an AI agent's blast radius small, visible and provable",
     stack: "Python, FastAPI, Docker, Chromium sandbox, React",
     featured: true,
     status: "completed",
-    note: "Built by me for the Vultr Agent Rush hackathon: backend, sandbox, ledger, Attack Lab, tests and film. Co-founder Shaikh Md Abu Ahad restyled the UI and published the submission on his GitHub.",
+    team: "Next Inc. team",
     stats: [{ value: "9", label: "Blast Radius dimensions" }],
     bullets: [
       "Every task runs in a fresh hardened Docker container with no network route, a read-only root filesystem and capped memory, processes and CPU; the only way out is an allowlisting egress proxy.",
       "Hash-chained ledger of every action, and a Blast Radius report across nine dimensions, with an Attack Lab that runs scripted attacks against the real sandbox.",
       "Policy engine with strict and observe profiles, decoy credentials, a credential broker that keeps real tokens out of the sandbox, and snapshots with rewind.",
-      "Demo film for the Vultr Agent Rush hackathon (Challenge 1, Blast Radius Zero), built as code with Remotion.",
+      "Demo film for the Vultr Agent Rush hackathon (Challenge 1, Blast Radius Zero), written as code with Remotion.",
     ],
     tags: ["Python", "Docker", "AI safety", "Sandboxing"],
     links: [
-      { kind: "github", label: "GitHub (original history)", url: "https://github.com/Unavailable4u/draft" },
+      { kind: "github", label: "GitHub", url: "https://github.com/Unavailable4u/draft" },
       { kind: "video", label: "Watch film", url: "https://youtu.be/q5bYqguilGs" },
       { kind: "github", label: "Submission", url: "https://github.com/shaikh-dotcom/MiniLocker" },
       { kind: "github", label: "Film source", url: "https://github.com/Unavailable4u/minilocker-film" },
@@ -191,10 +198,11 @@ export const projects: ProjectItem[] = [
   {
     id: "next-inc-immersive",
     title: "Next Inc. Immersive",
-    summary: "An immersive 3D build of the Next Inc. website that tests high-graphics animation in the browser.",
+    summary: "An immersive 3D version of the Next Inc. website that pushes high-graphics animation in the browser.",
+    tagline: "Immersive 3D version of the Next Inc. website, rendered live in the browser",
     stack: "React 19, Vite, Three.js (react-three-fiber), tsParticles, Tailwind",
     status: "in-progress",
-    note: "Team project. Built by co-founder Shaikh Md Abu Ahad; the source is on his GitHub.",
+    team: "Next Inc. team",
     bullets: [
       "A 3D showcase of the company's engineering stack, rendered live in the browser with Three.js and particle effects.",
     ],
@@ -211,10 +219,11 @@ export const projects: ProjectItem[] = [
   {
     id: "next-inc-website",
     title: "Next Inc. Website",
-    summary: "The company website: work, films, studio, careers and project case studies, in plain HTML, CSS and JavaScript.",
+    summary: "The Next Inc. company website: work, films, studio, careers and project case studies, in plain HTML, CSS and JavaScript.",
+    tagline: "Next Inc. company site: work, films, studio, careers and case studies",
     stack: "HTML, CSS, JavaScript (no build step)",
     status: "active",
-    note: "Team project. The repository is on co-founder A.K.M. Arib Labib's GitHub.",
+    team: "Next Inc. team",
     bullets: [
       "Static site with a data-driven projects page, a films page that embeds the company's YouTube films, and per-project case studies.",
     ],
@@ -230,10 +239,11 @@ export const projects: ProjectItem[] = [
   {
     id: "toolforge",
     title: "ToolForge",
-    summary: "An MCP server that lets an AI agent build, verify and reuse its own tools, safely.",
+    summary: "An MCP server that lets an AI agent build, verify and reuse its own tools, safely, by running every new tool through a gated pipeline inside a sandbox.",
+    tagline: "MCP server where an AI agent builds, verifies and reuses its own tools",
     stack: "Python, MCP, SQLite, MiniLocker sandbox",
     status: "in-progress",
-    note: "Work in progress, built patch by patch. It uses MiniLocker as its sandbox.",
+    note: "Work in progress. It uses MiniLocker as its sandbox.",
     bullets: [
       "Agents submit a tool package or ask the server to build one from a goal; a seven-gate pipeline (static checks, build, self-tests, schema fuzzing, an independent challenger, containment probing, approval) decides whether it is published.",
       "Tools run only inside a fresh MiniLocker sandbox with exactly the permissions their manifest declares, and are versioned, searchable and repaired through the same gates.",
@@ -249,6 +259,7 @@ export const projects: ProjectItem[] = [
     title: "Nancy",
     summary:
       "Open tooling for following mental and biometric privacy cases from first report to a recorded remedy, with a tamper-evident record of what was ordered, claimed and checked.",
+    tagline: "Rust tooling that tracks privacy cases to a remedy with a tamper-evident record",
     stack: "Rust",
     status: "in-progress",
     statusNote: "Pre-alpha",
@@ -269,6 +280,7 @@ export const projects: ProjectItem[] = [
     id: "films",
     title: "Code-driven films",
     summary: "Deterministic motion films written as code with Remotion: the MiniMe promo, the MiniLocker demo and the Next Inc. company reel.",
+    tagline: "Motion films written as code with Remotion",
     stack: "Remotion, React, TypeScript, ffmpeg",
     status: "active",
     stats: [
@@ -334,6 +346,7 @@ export const projects: ProjectItem[] = [
     id: "credit-scoring",
     title: "Credit Scoring Model",
     summary: "Predicts loan default risk by comparing three classifiers.",
+    tagline: "Loan default risk, comparing Logistic Regression, Decision Tree and Random Forest",
     stack: "Python, scikit-learn, Jupyter Notebook",
     status: "completed",
     bullets: [
@@ -359,6 +372,7 @@ export const projects: ProjectItem[] = [
     id: "handwriting",
     title: "Handwritten Character Recognition",
     summary: "A deep learning image classification pipeline for handwritten characters.",
+    tagline: "Deep learning pipeline that classifies handwritten characters",
     stack: "Python, Deep Learning, Jupyter Notebook",
     status: "completed",
     bullets: ["Built an image classification pipeline for handwritten characters as part of the CodeAlpha ML Internship."],
@@ -386,6 +400,7 @@ export const projects: ProjectItem[] = [
     id: "discord-uploader",
     title: "Discord Auto-Uploader",
     summary: "Batch-uploads whole folders of images and videos past Discord's 10-file limit.",
+    tagline: "Batch-uploads whole folders past Discord's 10-file limit",
     stack: "Python",
     status: "completed",
     bullets: ["Automation tool that sends entire folders of images and videos in sequence to get around the 10-file upload limit."],
@@ -401,6 +416,7 @@ export const projects: ProjectItem[] = [
     title: "Meeting Loss",
     summary:
       "A compute-matched study of whether an auxiliary middle-layer target, back-calculated from the label, lets a network reach the same accuracy in fewer steps and FLOPs.",
+    tagline: "Can a middle-layer target reach the same accuracy in fewer steps?",
     stack: "Python, PyTorch",
     category: "research",
     status: "research",
@@ -418,6 +434,7 @@ export const projects: ProjectItem[] = [
     title: "XAI Startup Screening and Capital Allocation",
     summary:
       "Can explainable AI improve startup screening and simulated capital allocation in emerging-market venture ecosystems? A Bangladesh pilot.",
+    tagline: "Explainable AI for startup screening and capital allocation: a Bangladesh pilot",
     stack: "Python, scikit-learn, XGBoost, SHAP",
     category: "research",
     status: "research",

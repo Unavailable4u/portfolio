@@ -3,9 +3,9 @@
  * contact, languages, skills and honors; the main column carries the summary,
  * experience, projects and education. Accent #4CC9C0 on rules and labels.
  */
-import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type Run, type TextStyle } from "./kit.ts";
+import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type PDF, type Run, type TextStyle } from "./kit.ts";
 import { sanitize } from "./text.ts";
-import { contactDetails, linkShown, metaKeywords, proofLinks, project, statusLabel, type CvData } from "./data.ts";
+import { contactDetails, linkShown, metaKeywords, projectStat, proofLinks, project, statusLabel, taglineOf, type CvData } from "./data.ts";
 
 const ACCENT = "#4CC9C0";
 /** Accent darkened for text on white so labels stay legible in print. */
@@ -25,12 +25,45 @@ const TOP = 36;
 const BOTTOM = 34;
 
 const PROJECT_IDS = ["minime", "fbebc", "medsophia", "minilocker"];
-const PROJECT_BULLETS: Record<string, number> = { minime: 3, fbebc: 3, medsophia: 2, minilocker: 1 };
+/** Each project opens with its summary (what it is); these are the supporting bullets (how it works), by index. */
+const PROJECT_PICKS: Record<string, number[]> = { minime: [0], fbebc: [0], medsophia: [3], minilocker: [0] };
 const MAX_EXPERIENCE_BULLETS = 3;
 /** Roles that show fewer bullets so the CV stays at two pages. */
-const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "International MUN": 2, CodeAlpha: 2 };
+const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "International MUN": 1, CodeAlpha: 2, "Pledge A Smile Foundation": 1 };
 /** Shown compactly (title, stack and links) so every project can be checked. */
-const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "next-inc-immersive", "next-inc-website", "toolforge", "nancy", "meeting-loss", "xai-startup-screening", "credit-scoring", "handwriting", "discord-uploader"];
+const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "toolforge", "nancy", "meeting-loss", "xai-startup-screening"];
+/** Titles and links only. */
+const SMALL_PROJECT_IDS = ["next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
+
+/** Four numbers from the project data, shown as tiles under the summary. */
+function keyNumbers(): Array<{ value: string; label: string }> {
+  const compact = (v: string) => v.replace(/\s*\/\s*/, "/");
+  return [
+    { value: projectStat("minime", "agent modules"), label: "agent modules, MiniMe" },
+    { value: projectStat("minime", "tests"), label: "tests, MiniMe" },
+    { value: projectStat("fbebc", "admission gates"), label: "admission gates, FBEBC" },
+    { value: compact(projectStat("spherex-blink", "known-asteroid frames found")), label: "asteroid frames found, SPHEREx" },
+  ];
+}
+
+/** A row of tiles: big number, small caption, accent bar on top. */
+function statStrip(doc: PDF, flow: Flow, items: Array<{ value: string; label: string }>): Block {
+  const gap = 7;
+  const w = (flow.width - gap * (items.length - 1)) / items.length;
+  const h = 43;
+  return {
+    h,
+    draw: (x, y) => {
+      items.forEach((it, i) => {
+        const cx = x + i * (w + gap);
+        doc.save().rect(cx, y, w, h).fill("#F0F7F7").restore();
+        doc.save().rect(cx, y, w, 2).fill(ACCENT).restore();
+        doc.font("Helvetica-Bold").fontSize(15).fillColor(ACCENT_INK).text(sanitize(it.value), cx + 6, y + 7, { lineBreak: false });
+        doc.font("Courier").fontSize(6.1).fillColor(MUTED).text(sanitize(it.label.toUpperCase()), cx + 6, y + 26, { width: w - 10, lineGap: 1.1 });
+      });
+    },
+  };
+}
 
 /** "Film youtu.be/abc" style items, every address clickable and underlined. */
 function linkItemsOf(links: { label: string; url: string }[], mutedColor: string, linkColor: string): Run[][] {
@@ -41,6 +74,23 @@ function linkItemsOf(links: { label: string; url: string }[], mutedColor: string
       ? [{ text: `${label} `, ...base, color: mutedColor }, link(shown, l.url, { ...base, color: linkColor, underline: true })]
       : [link(label, l.url, { ...base, color: linkColor, underline: true })];
   });
+}
+
+/** The first sentence in bold ink, so the summary opens with a line a reader can take in at a glance. */
+function summaryRuns(text: string): Run[] {
+  const m = /^(.+?\.)\s+(.+)$/s.exec(text.trim());
+  return m ? [{ text: `${m[1]} `, font: "Helvetica-Bold", color: INK }, { text: m[2] }] : [{ text }];
+}
+
+/** "github  ·  film  ·  case study": short clickable labels on one line, for places where printed addresses would not fit. */
+function labelRuns(links: { label: string; url: string }[]): Run[] {
+  const base = { font: "Courier", size: 7.4 };
+  const runs: Run[] = [];
+  links.forEach((l, i) => {
+    if (i > 0) runs.push({ text: "  ·  ", ...base, color: MUTED });
+    runs.push(link(l.label.toLowerCase(), l.url, { ...base, color: ACCENT_INK, underline: true }));
+  });
+  return runs;
 }
 
 const sans = (size: number, color = BODY): TextStyle => ({ font: "Helvetica", size, color, lineHeight: 1.38 });
@@ -163,7 +213,9 @@ export function buildModern(data: CvData): Built {
   main.place(
     main.text("Summary".toUpperCase(), { font: "Courier-Bold", size: 8.5, color: ACCENT_INK, spacing: 1.6, lineHeight: 1.15 }),
     main.rule(ACCENT, 1, 3, 6),
-    main.text(profile.summary, { ...body, size: 9.2, lineHeight: 1.45 }),
+    main.text(summaryRuns(profile.summary), { ...body, size: 9.2, lineHeight: 1.45 }),
+    main.spacer(8),
+    statStrip(built.doc, main, keyNumbers()),
   );
 
   // Experience
@@ -194,19 +246,11 @@ export function buildModern(data: CvData): Built {
   main.hold(...sectionHeading(main, "Projects", mainHeading));
   PROJECT_IDS.forEach((id, i) => {
     const p = project(id);
-    const n = PROJECT_BULLETS[id] ?? 1;
-    const bullets = p.bullets.slice(0, n).map((b) => main.bullet(b, body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }));
+    const bullets = (PROJECT_PICKS[id] ?? [0]).map((k) =>
+      main.bullet(p.bullets[k], body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }),
+    );
     const status = statusLabel(p.status);
-    const linkItems = linkItemsOf(proofLinks(p), MUTED, ACCENT_INK);
-    const stats = p.stats?.length
-      ? [
-          main.spacer(1),
-          main.text(
-            p.stats.map((s) => `${s.value} ${s.label}`).join("  /  ").toUpperCase(),
-            { font: "Courier-Bold", size: 6.8, color: ACCENT_INK, spacing: 0.4, lineHeight: 1.4 },
-          ),
-        ]
-      : [];
+    const links = proofLinks(p);
     main.placeKeep(
       [
         ...(i > 0 ? [main.spacer(8)] : []),
@@ -216,40 +260,58 @@ export function buildModern(data: CvData): Built {
           itemTitle,
           { ...mono, size: 6.8, font: "Courier-Bold" },
         ),
-        main.text(p.stack, meta),
-        ...stats,
+        main.text([p.stack, p.team].filter(Boolean).join("  |  "), meta),
         main.spacer(2.5),
+        main.text(p.summary, body),
+        main.spacer(2),
         bullets[0],
       ],
       [
         ...bullets.slice(1),
-        ...(p.note ? [main.spacer(1), main.text(p.note, { ...meta, font: "Helvetica-Oblique" })] : []),
-        ...(linkItems.length ? [main.spacer(2), main.items(linkItems, { text: "   ", font: "Courier", size: 7.6 }, mono)] : []),
+        ...(links.length ? [main.spacer(2), main.text(labelRuns(links), mono)] : []),
       ],
     );
   });
 
-  // More projects: a compact list, each title and each link clickable.
-  const moreRuns: Run[] = [];
+  // More projects: what each is, with its links as short clickable labels.
+  main.place(main.spacer(9), main.text("MORE PROJECTS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }), main.spacer(3));
   MORE_PROJECT_IDS.forEach((id, i) => {
     const p = project(id);
     const links = proofLinks(p);
-    if (i > 0) moreRuns.push({ text: "   ·   " });
-    moreRuns.push(links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK });
-    moreRuns.push({ text: " (", color: MUTED });
+    const tag = taglineOf(p).replace(/\.+$/, "");
+    const runs: Run[] = [
+      links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK },
+      ...(p.team ? [{ text: ` (${p.team})`, color: MUTED }] : []),
+      { text: `. ${tag}${/[?!]$/.test(tag) ? "" : "."} ` },
+    ];
     links.forEach((l, k) => {
-      if (k > 0) moreRuns.push({ text: ", ", color: MUTED });
-      moreRuns.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
+      if (k > 0) runs.push({ text: ", ", color: MUTED });
+      else runs.push({ text: "[", color: MUTED });
+      runs.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
     });
-    moreRuns.push({ text: ")", color: MUTED });
+    if (links.length) runs.push({ text: "]", color: MUTED });
+    main.place(...(i > 0 ? [main.spacer(3.5)] : []), main.text(runs, { ...body, size: 8.4, lineHeight: 1.4 }));
+  });
+
+  // Smaller builds: titles and links only.
+  const smallRuns: Run[] = [];
+  SMALL_PROJECT_IDS.forEach((id, i) => {
+    const p = project(id);
+    const links = proofLinks(p);
+    if (i > 0) smallRuns.push({ text: "   ·   " });
+    smallRuns.push(links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK });
+    smallRuns.push({ text: " (", color: MUTED });
+    links.forEach((l, k) => {
+      if (k > 0) smallRuns.push({ text: ", ", color: MUTED });
+      smallRuns.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
+    });
+    smallRuns.push({ text: ")", color: MUTED });
   });
   main.place(
     main.spacer(8),
-    main.text("MORE PROJECTS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }),
+    main.text("SMALLER BUILDS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }),
     main.spacer(2),
-    main.text(moreRuns, { ...body, size: 8.4, lineHeight: 1.5 }),
-    main.spacer(2),
-    main.text("SPHEREx Blink, Immersive and the website are Next Inc. team projects.", { ...meta, font: "Helvetica-Oblique" }),
+    main.text(smallRuns, { ...body, size: 8.4, lineHeight: 1.5 }),
   );
 
   // Education
