@@ -12,7 +12,7 @@ function About() {
           </div>
           <figcaption>{profile.location}</figcaption>
         </figure>
-        <div className="rv d1">
+        <div className="about-text rv d1">
           <span className="label">About me</span>
           <h2>
             Engineering is more than code, it's <em>rigour.</em>

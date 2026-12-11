@@ -1,7 +1,14 @@
+import { FaGithub, FaLinkedinIn } from "react-icons/fa";
+import { LuMail } from "react-icons/lu";
 import { profile } from "../../../data/profile";
-import { portfolioPdf } from "../../../lib/cv";
-import { photos } from "../content";
-import Icon from "../Icon";
+import { linkProps, photos } from "../content";
+
+/** Profile links shown as round icon buttons under the intro. The PDF and the section links already live in the header. */
+const socials = [
+  { label: "Email", href: `mailto:${profile.email}`, Icon: LuMail },
+  { label: "GitHub", href: profile.github, Icon: FaGithub },
+  { label: "LinkedIn", href: profile.linkedin, Icon: FaLinkedinIn },
+];
 
 /** The full name on two lines, the family part on the second: "S. M. Shuaib" / "Islam Sayad". */
 const nameWords = profile.name.split(/\s+/);
@@ -11,7 +18,7 @@ function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-copy">
-        <span className="label">AI Systems Builder</span>
+        <span className="label">Portfolio</span>
         <h1 aria-label={profile.name}>
           <span aria-hidden="true">{nameLines[0]}</span>
           <span aria-hidden="true">{nameLines[1]}</span>
@@ -23,20 +30,18 @@ function Hero() {
           I'm an ETE student at RUET who builds end to end: a 70+ agent workspace, a governed code-evolution framework,
           and a lightweight radio-signal classifier now under peer review.
         </p>
-        <div className="actions">
-          <a className="btn" href="#work">
-            View my work{" "}
-            <span className="arrow" aria-hidden="true">
-              →
-            </span>
-          </a>
-          <a className="tlink" href="#research">
-            Read the research
-          </a>
-          <a className="tlink tlink-dl" href={portfolioPdf.file} download>
-            <Icon name="download" /> Portfolio PDF
-          </a>
-        </div>
+        <ul className="hero-social" aria-label="My profiles">
+          {socials.map(({ label, href, Icon }) => (
+            <li key={label}>
+              <a className="xi" href={href} {...linkProps(href)} aria-label={label}>
+                <Icon className="xi-main" aria-hidden="true" />
+                <span className="xi-tip" aria-hidden="true">
+                  {label}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
       <div className="hero-media">
         <img src={photos.portrait} alt={photos.portraitAlt} width={825} height={1100} fetchPriority="high" />

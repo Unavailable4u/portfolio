@@ -24,7 +24,7 @@ function SkillLabel({ name, colored = false }: SkillLabelProps) {
             : iconsForSkill(name).map((Icon, i) => <Icon key={i} className="skill-ic" />)}
         </span>
       )}
-      {name}
+      <span className="skill-name">{name}</span>
     </span>
   );
 }

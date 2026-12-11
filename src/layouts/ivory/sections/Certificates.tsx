@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuLayoutGrid, LuPause, LuPlay } from "react-icons/lu";
+import { LuLayoutGrid } from "react-icons/lu";
 import { certifications } from "../../../data/certifications";
 import type { CertificationCategory, CertificationItem } from "../../../types";
 import { linkProps } from "../content";
@@ -32,7 +32,7 @@ function CertLinks({ c }: { c: CertificationItem }) {
   );
 }
 
-/** One slide: the certificate on top, its details revealed over it while the slideshow is paused on it. */
+/** One slide: the certificate on top, its details revealed over it while the pointer or keyboard focus rests on it. */
 function Slide({ c }: { c: CertificationItem }) {
   return (
     <article className="cslide">
@@ -59,7 +59,6 @@ function Slide({ c }: { c: CertificationItem }) {
 function Certificates() {
   const [tab, setTab] = useState<CertificationCategory>("credential");
   const [expanded, setExpanded] = useState(false);
-  const [paused, setPaused] = useState(false);
 
   const inTab = certifications.filter((c) => c.category === tab);
   const withImage = inTab.filter((c) => c.image);
@@ -73,7 +72,7 @@ function Certificates() {
           <h2>
             Proof, not just <em>claims</em>
           </h2>
-          <p>Hover a certificate to pause the slideshow and read its details. Where the issuer offers verification, there is a link to check it yourself.</p>
+          <p>Where the issuer offers verification, there is a link to check it yourself.</p>
         </div>
 
         <div className="ctabs" role="group" aria-label="Certificate type">
@@ -96,7 +95,7 @@ function Certificates() {
         {!expanded && withImage.length > 0 && (
           <div className="cshow">
             <div
-              className={`cmarq${paused ? " is-paused" : ""}`}
+              className="cmarq"
               role="region"
               aria-roledescription="carousel"
               aria-label={`${tab === "credential" ? "Credentials" : "Competition"} certificates`}
@@ -113,13 +112,6 @@ function Certificates() {
                   </div>
                 ))}
               </div>
-            </div>
-            <div className="cshow-bar">
-              <button type="button" className="cpause" aria-pressed={paused} onClick={() => setPaused((v) => !v)}>
-                {paused ? <LuPlay aria-hidden="true" /> : <LuPause aria-hidden="true" />}
-                {paused ? "Play slideshow" : "Pause slideshow"}
-              </button>
-              <span className="chint">Hover a certificate to stop it and see the details</span>
             </div>
           </div>
         )}

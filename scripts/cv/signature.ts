@@ -7,10 +7,9 @@
  * with an underline instead of colour. The text is real and selectable (single column, ATS-friendly) and every
  * proof link is clickable. No page limit apart from the sanity cap in generate-cv.ts.
  */
-import { A4, Flow, createDocument, link, type Block, type Built, type PDF, type Run, type TextStyle } from "./kit.ts";
+import { A4, Flow, createDocument, link, type Block, type Built, type Run, type TextStyle } from "./kit.ts";
 import { CM, registerComputerModern } from "./fonts.ts";
-import { certificateUrl, contactDetails, keyNumbers, metaKeywords, proofLinks, project, taglineOf, type CvData } from "./data.ts";
-import { sanitize } from "./text.ts";
+import { certificateUrl, contactDetails, metaKeywords, proofLinks, project, taglineOf, type CvData } from "./data.ts";
 import { linkRuns } from "./links.ts";
 
 const INK = "#000000";
@@ -85,24 +84,6 @@ function summaryRuns(text: string): Run[] {
   return m ? [{ text: `${m[1]} `, font: CM.bold }, { text: m[2] }] : [{ text }];
 }
 
-/** Four headline numbers in a ruled strip, like a small booktabs table. */
-function statTable(doc: PDF, flow: Flow, items: Array<{ value: string; label: string }>): Block {
-  const colW = flow.width / items.length;
-  const h = 50;
-  return {
-    h,
-    draw: (x, y) => {
-      doc.save().lineWidth(0.9).strokeColor(INK).moveTo(x, y + 0.45).lineTo(x + flow.width, y + 0.45).stroke().restore();
-      doc.save().lineWidth(0.9).strokeColor(INK).moveTo(x, y + h - 0.45).lineTo(x + flow.width, y + h - 0.45).stroke().restore();
-      items.forEach((it, i) => {
-        const cx = x + i * colW;
-        doc.font(CM.bold).fontSize(15).fillColor(INK).text(sanitize(it.value), cx, y + 6, { width: colW, align: "center", lineBreak: false });
-        doc.font(CM.italic).fontSize(8.4).fillColor(INK).text(sanitize(it.label), cx + 8, y + 26, { width: colW - 16, align: "center", lineGap: 0.5 });
-      });
-    },
-  };
-}
-
 export function buildSignature(data: CvData): Built {
   const { profile } = data;
   const built = createDocument({
@@ -141,12 +122,10 @@ export function buildSignature(data: CvData): Built {
     flow.items(contact, { text: "  |  ", color: INK }, { ...plain, size: 9.4, align: "center", lineHeight: 1.4 }),
   );
 
-  // ---- Profile and headline numbers ----
+  // ---- Profile ----
   flow.place(
     ...section(flow, "Profile"),
     flow.text(summaryRuns(profile.summary), { ...body, size: 10.4, lineHeight: 1.32 }),
-    flow.spacer(8),
-    statTable(built.doc, flow, keyNumbers()),
   );
 
   // ---- Experience ----

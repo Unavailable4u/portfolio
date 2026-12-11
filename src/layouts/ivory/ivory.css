@@ -79,7 +79,11 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
 .ivory .hero h1 span{display:block}
 .ivory .hero .sub{font-family:var(--serif);font-size:clamp(26px,2.5vw,34px);line-height:1.18;max-width:520px;margin-bottom:22px}
 .ivory .hero .lead{color:var(--muted);max-width:470px;margin-bottom:38px}
-.ivory .hero .actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px 30px}
+.ivory .hero-social{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.ivory .hero-social li{position:relative}
+.ivory .hero-social .xi{width:48px;height:48px;border-color:var(--ink);background:transparent}
+.ivory .hero-social .xi-main{width:20px;height:20px}
+.ivory .hero-social .xi:hover,.ivory .hero-social .xi:focus-visible{background:var(--accent);border-color:var(--accent);color:#fff}
 .ivory .hero-media{position:relative;background:var(--green);overflow:hidden}
 .ivory .hero-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;opacity:.96}
 .ivory .hero-media::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 0%,rgba(245,240,230,.75) 7%,rgba(245,240,230,0) 30%);z-index:1}
@@ -408,21 +412,22 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
 .ivory .xi:hover .xi-tip,.ivory .xi:focus-visible .xi-tip{opacity:1;transform:translate(-50%,0)}
 
 /* honors & service: an ornate gold frame (public/frames/gold-ornate.webp) cut into nine slices, so the corner
-   flourishes keep their shape while the plain lines stretch to any card size */
+   flourishes keep their shape while the plain lines stretch to any card size. The card's own panel runs right up to
+   the gold line (no gap): --fw is the frame's width, and the panel is inset by where the inner line sits in the image. */
 .ivory .cards3{gap:56px}
-.ivory .q{position:relative;border:0;background:transparent;padding:64px 58px 54px;isolation:isolate}
-.ivory .q::before{content:"";position:absolute;inset:-6px;z-index:-1;pointer-events:none;border:78px solid transparent;box-sizing:border-box;border-image:url("/frames/gold-ornate.webp") 150 / 78px stretch;filter:drop-shadow(0 1px 0 rgba(140,106,34,.25))}
-.ivory .q::after{content:"";position:absolute;inset:34px 38px;background:var(--panel);z-index:-2}
+.ivory .q{--fw:78px;position:relative;border:0;background:transparent;padding:64px 58px 54px;isolation:isolate}
+.ivory .q::before{content:"";position:absolute;inset:calc(var(--fw) * -.077);z-index:-1;pointer-events:none;border:var(--fw) solid transparent;box-sizing:border-box;border-image:url("/frames/gold-ornate.webp") 150 / var(--fw) stretch;filter:drop-shadow(0 1px 0 rgba(140,106,34,.25))}
+.ivory .q::after{content:"";position:absolute;inset:calc(var(--fw) * .13 - 2px);background:var(--panel);z-index:-2}
 .ivory .q > *{position:relative}
 .ivory .q .mark{color:var(--gold);height:34px}
 .ivory .q .by{color:var(--gold-3);border-top-color:var(--gold-2)}
 .ivory .q:hover::before{filter:drop-shadow(0 6px 10px rgba(140,106,34,.35))}
 @media (max-width:900px){.ivory .cards3{gap:44px}.ivory .q{padding:58px 46px 48px}}
 
-/* certificates: slideshow. It scrolls on its own, stops under the pointer or keyboard focus, and shows details. */
+/* certificates: slideshow. It scrolls on its own, and pauses with the details showing while the pointer or keyboard focus is on it. */
 .ivory .cmarq{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);padding:10px 0 14px}
 .ivory .ctrack{display:flex;width:max-content;animation:cmarq var(--dur,60s) linear infinite;will-change:transform}
-.ivory .cmarq:hover .ctrack,.ivory .cmarq:focus-within .ctrack,.ivory .cmarq.is-paused .ctrack{animation-play-state:paused}
+.ivory .cmarq:hover .ctrack,.ivory .cmarq:focus-within .ctrack{animation-play-state:paused}
 @keyframes cmarq{to{transform:translateX(-50%)}}
 .ivory .cdup{display:block}
 .ivory .cslide{position:relative;flex:none;width:272px;margin-right:22px;border:1px solid var(--rule);background:var(--paper);overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .3s}
@@ -436,10 +441,6 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
 .ivory .cslide-detail b{-webkit-line-clamp:4;margin-bottom:8px}
 .ivory .cslide-detail p{font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .ivory .cslide:hover .cslide-detail,.ivory .cslide:focus-within .cslide-detail{transform:none}
-.ivory .cshow-bar{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:18px}
-.ivory .cpause{display:inline-flex;align-items:center;gap:10px;font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;padding:10px 16px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
-.ivory .cpause:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.ivory .chint{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--muted)}
 .ivory .cmore .btn{gap:12px}
 .ivory .cmore-ic{width:15px;height:15px}
 .ivory .cgrid{margin-top:6px}
@@ -451,8 +452,7 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
 @media (max-width:640px){
   .ivory .cslide{width:236px;margin-right:16px}
   .ivory .cslide-img{height:176px}
-  .ivory .chint{display:none}
-}
+  }
 
 /* research: papers clipped together in a pile. Every card is the same size so the page never jumps when they turn. */
 .ivory .rwrap{--rh:586px;--off:16px}
@@ -525,5 +525,111 @@ html[data-layout="ivory"]{scroll-behavior:smooth;scroll-padding-top:84px}
 
 .ivory .cvm-sub{border-top:1px solid var(--rule);margin-top:4px;padding-top:14px}
 .ivory .cvm-portfolio{background:var(--panel);border-top:0;border-left:3px solid var(--gold)}
-.ivory .tlink-dl{display:inline-flex;align-items:center;gap:9px}
-.ivory .tlink-dl .icon{width:15px;height:15px;stroke:currentColor}
+
+/* ───────────────────────── Compact phone layout ─────────────────────────
+   Same content as the desktop page, packed tighter: the photo sits inside the About text, service cards become short
+   list rows, research and honors cards shrink, and the longer sections (experience, tools) fold behind a faded
+   "show more". Everything here is inside a media query, so wider screens are untouched. */
+.ivory .more-fade{display:none}
+
+@media (max-width:900px){
+  /* About: label, photo, then the text (the photo reads as part of the About block, not a banner above it) */
+  .ivory .about-grid{display:flex;flex-direction:column;gap:0}
+  .ivory .about-text{display:contents}
+  .ivory .about-text .label{order:0;margin-bottom:22px}
+  .ivory .frame{order:1;margin-bottom:30px}
+  .ivory .about-text>:not(.label){order:2}
+  .ivory .about-text h2{margin-top:0}
+  .ivory .facts{order:3;margin-top:36px}
+}
+
+@media (max-width:640px){
+  .ivory .about,.ivory .services,.ivory .research,.ivory .recog,.ivory .exp,.ivory .work,.ivory .skills,.ivory .certs-sec{padding-top:60px;padding-bottom:60px}
+  .ivory .now,.ivory .edu{padding-bottom:60px}
+  .ivory .edu-grid,.ivory .now-grid{padding-top:52px;gap:44px}
+  .ivory .shead{margin-bottom:30px}
+  .ivory .shead h2{font-size:clamp(32px,9.6vw,40px)}
+  .ivory .shead p{font-size:14.5px}
+
+  /* About */
+  .ivory .frame{max-width:none;margin-bottom:38px}
+  .ivory .frame .ph{aspect-ratio:5/4}
+  .ivory .about h2{font-size:clamp(30px,9vw,38px);margin-bottom:18px}
+  .ivory .about p{font-size:15px;margin-bottom:12px}
+  .ivory .facts{gap:16px}
+  .ivory .facts span{font-size:19px}
+
+  /* How I can help: short rows with the icon beside the text */
+  .ivory .cards4{gap:10px}
+  .ivory .card{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:14px;align-items:start;padding:16px 16px 14px}
+  .ivory .card:hover{transform:none}
+  .ivory .card .icon{grid-row:1/span 3;width:28px;height:28px;margin:2px 0 0}
+  .ivory .card h3{font-size:21px;margin-bottom:4px}
+  .ivory .card p{font-size:14px;line-height:1.5;margin-bottom:8px}
+  .ivory .card .more{justify-self:start;font-size:10.5px}
+
+  /* Research: smaller type and a shorter pile */
+  .ivory .rwrap{--rh:500px;--off:7px}
+  .ivory .rpile .rcard{padding:30px 18px 20px}
+  .ivory .rall .rcard{padding:32px 18px 22px}
+  .ivory .rcard .clip{left:26px;top:-24px;width:20px;height:60px}
+  .ivory .rcard .rc-meta{font-size:10px;letter-spacing:.14em;padding:4px 0 10px;margin-bottom:12px}
+  .ivory .rcard h3{font-size:21px;line-height:1.14;margin-bottom:8px}
+  .ivory .rcard .rc-by{font-size:12px;margin-bottom:10px}
+  .ivory .rcard .rc-body p{font-size:13.5px;line-height:1.55;margin-bottom:8px}
+  .ivory .rcard .rc-body p:first-child::first-letter{font-size:40px;padding:4px 7px 0 0}
+  .ivory .rcard .rc-body li{font-size:13px}
+  .ivory .rcard .rc-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;padding-top:10px;min-height:0}
+  .ivory .rcard .rc-stats div{display:block}
+  .ivory .rcard .rc-stats b{min-width:0;font-size:21px}
+  .ivory .rcard .rc-stats span{font-size:11px;line-height:1.3;margin-top:3px;-webkit-line-clamp:3}
+  .ivory .rpile .rcard .kw{display:none}
+  .ivory .rcard .rc-foot{margin-top:10px;padding-top:12px;gap:10px}
+  .ivory .rcard .rc-foot p{display:none}
+  .ivory .rcard .btn.sm{padding:9px 14px;font-size:10px;letter-spacing:.16em}
+  .ivory .rall{gap:22px}
+  .ivory .rall .rcard .kw{height:auto;margin-top:10px}
+  .ivory .rall .rcard .kw span{font-size:11.5px;padding:2px 8px}
+
+  /* Honors & service: smaller frame and tighter cards */
+  .ivory .cards3{gap:26px}
+  .ivory .q{--fw:46px;padding:46px 34px 34px}
+  .ivory .q .mark{font-size:62px;height:22px}
+  .ivory .q h3{font-size:23px;margin:6px 0 8px}
+  .ivory .q p{font-size:14px;line-height:1.55}
+  .ivory .q .by{margin-top:16px;padding-top:12px;font-size:10.5px}
+  .ivory .q .by small{font-size:12.5px}
+
+  /* Experience: two roles, then a faded peek of the next with the button on top */
+  .ivory .tl{position:relative}
+  .ivory .tl article{padding:20px 0 22px}
+  .ivory .tl h3{font-size:23px;margin:6px 0 2px}
+  .ivory .tl .org{font-size:17px;margin-bottom:6px}
+  .ivory .tl li{font-size:13.5px;padding:3px 0 3px 18px}
+  .ivory .tl:not(.is-open) article:nth-of-type(n+4){display:none}
+  .ivory .tl:not(.is-open) article:nth-of-type(3){max-height:112px;overflow:hidden;border-bottom:0}
+  .ivory .exp .more-fade,.ivory .skills .more-fade{display:flex;justify-content:center;align-items:flex-end;position:absolute;left:-1px;right:-1px;bottom:0;height:150px;padding-bottom:4px;z-index:2;pointer-events:none}
+  .ivory .exp .more-fade::before,.ivory .skills .more-fade::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(236,229,214,0),rgba(236,229,214,.9) 70%,var(--panel));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(180deg,transparent,#000 60%);mask-image:linear-gradient(180deg,transparent,#000 60%)}
+  .ivory .skills .more-fade::before{background:linear-gradient(180deg,rgba(245,240,230,0),rgba(245,240,230,.9) 70%,var(--paper))}
+  .ivory .more-btn{position:relative;pointer-events:auto;gap:10px;background:var(--paper);cursor:pointer;font:inherit;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500}
+  .ivory .more-btn:hover{gap:10px}
+  .ivory .more-ic{width:15px;height:15px;transition:transform .25s}
+  .ivory .more-btn[aria-expanded="true"] .more-ic{transform:rotate(180deg)}
+  .ivory .tl.is-open .more-fade,.ivory .sk3.is-open .more-fade{position:static;height:auto;padding:18px 0 0}
+  .ivory .tl.is-open .more-fade::before,.ivory .sk3.is-open .more-fade::before{display:none}
+
+  /* Tools: logos only until "Show all tools" is pressed */
+  .ivory .sk3{position:relative;gap:20px}
+  .ivory .sk3 h3{font-size:24px;padding-bottom:10px}
+  .ivory .sk3 h3 small{margin-bottom:4px}
+  .ivory .sk3 li{padding:10px 0;font-size:15px}
+  .ivory .sk3:not(.is-open){max-height:440px;overflow:hidden}
+  .ivory .sk3:not(.is-open) ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .ivory .sk3:not(.is-open) li{padding:0;border:0;display:block}
+  .ivory .sk3:not(.is-open) li::after{display:none}
+  .ivory .sk3:not(.is-open) .skill-label{display:grid;place-items:center;min-width:44px;height:44px;padding:0 9px;border:1px solid var(--rule);background:var(--paper)}
+  .ivory .sk3:not(.is-open) .skill-ic--brand{width:24px;height:24px}
+  .ivory .sk3:not(.is-open) .skill-name{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .ivory .sk3 .skill-icons{display:inline-flex;gap:6px}
+  .ivory .sk3:not(.is-open) .skill-icons{gap:8px}
+}

@@ -2,18 +2,23 @@
  * Portfolio PDF: the website as a document. Same look as the site (cream paper, Cormorant Garamond headings,
  * DM Sans text, terracotta and gold accents), with screenshots, project and research write-ups, experience, skills
  * and certificates. Every project, paper, certificate and profile has a real, clickable link, so the PDF works as a
- * portfolio on its own. The last page is a QR code to the live site, so anyone holding only the PDF (or a printout)
- * can open the interactive version.
+ * portfolio on its own. The last section is a QR code to the live site with the profile links (icon and address,
+ * each one clickable) beside it, so anyone holding only the PDF (or a printout) can open the interactive version.
+ *
+ * Space is used tightly: projects and certificates sit in three or four columns, papers and roles in two, and
+ * sections follow each other on the page instead of each starting a new one.
  *
  * Facts come from src/data and the Ivory content helpers, the same sources the website uses.
  */
 import QRCode from "qrcode";
+import sharp from "sharp";
 import { A4, Flow, createDocument, link, type Block, type Built, type PDF, type Run, type TextStyle } from "./kit.ts";
 import { CORMORANT, DM, registerPortfolioFonts } from "./fonts.ts";
-import { jpeg, jpegBox, png, type PdfImage } from "./assets.ts";
-import { absoluteUrl, certificateUrl, contactDetails, keyNumbers, metaKeywords, proofLinks, type CvData } from "./data.ts";
+import { jpeg, jpegBox, publicFile, type PdfImage } from "./assets.ts";
+import { loadContactIcons, loadToolIcons, type ContactIcons, type ToolIcons } from "./icons.ts";
+import { absoluteUrl, certificateUrl, contactDetails, metaKeywords, proofLinks, type CvData } from "./data.ts";
 import { sanitize } from "./text.ts";
-import { aboutParagraphs, facts, featuredProjects, otherProjects, researchCards, services, statusView, titleOf, stackOf, blurbOf } from "../../src/layouts/ivory/content.ts";
+import { aboutParagraphs, facts, featuredProjects, otherProjects, researchCards, services, statusView, titleOf, stackOf } from "../../src/layouts/ivory/content.ts";
 import type { ResearchCard } from "../../src/layouts/ivory/content.ts";
 import type { CertificationItem, ProjectItem } from "../../src/types/index.ts";
 
@@ -38,38 +43,46 @@ const W = A4.width - 2 * MX;
 const body: TextStyle = { font: DM.regular, size: 9, color: C.text, lineHeight: 1.55 };
 const small: TextStyle = { font: DM.regular, size: 7.8, color: C.muted, lineHeight: 1.5 };
 
-/** Projects that get a full card with a screenshot, after the three featured ones. */
-const EXTRA_CARDS = ["spherex-blink", "focusos", "toolforge", "nancy"];
+// Grid sizes. Projects use three columns, papers and roles two, certificates four.
+const GAP = 10;
+const PAD = 8;
+const COL3 = (W - 2 * GAP) / 3;
+const COL2 = (W - 12) / 2;
+const IMG_W = COL3 - 2 * PAD;
+/** Project screenshots are shown at 16:10, the shape of most of them, so they are not cropped to a thin strip. */
+const IMG_H = Math.round(IMG_W * 0.625 * 10) / 10;
+const CERT_COLS = 4;
+const CERT_W = (W - (CERT_COLS - 1) * GAP) / CERT_COLS;
+const CERT_H = Math.round(CERT_W * 0.7 * 10) / 10;
 
 // --------------------------------------------------------------------------
 // Images, prepared before the document is built (sharp is async, PDFKit is not)
 
 export interface PortfolioImages {
   portrait: PdfImage;
-  frame: PdfImage;
   project: Map<string, PdfImage>;
   cert: Map<string, PdfImage>;
+  tools: ToolIcons;
+  contact: ContactIcons;
 }
-
-const CARD_IMG_H = 116;
-const THUMB = { width: 150, height: 104 };
 
 const cardImagePath = (p: ProjectItem): string | undefined => p.media?.screenshots?.[0] ?? p.media?.thumbnail;
 
 export async function loadPortfolioImages(data: CvData): Promise<PortfolioImages> {
-  const [portrait, frame] = await Promise.all([
+  const [portrait, tools, contact] = await Promise.all([
     jpeg("/ivory/portrait.webp", { width: 760, quality: 84, grayscale: true, crop: { left: 70, top: 0, width: 685, height: 1100 } }),
-    png("/frames/gold-ornate.webp", 700),
+    loadToolIcons(),
+    loadContactIcons(C.ink),
   ]);
   const project = new Map<string, PdfImage>();
-  const cardIds = [...featuredProjects.map((p) => p.id), ...EXTRA_CARDS];
   await Promise.all(
-    cardIds.map(async (id) => {
-      const p = data.projects.find((x) => x.id === id);
-      const path = p && cardImagePath(p);
-      if (!p || !path) return;
-      const contain = p.media?.thumbnailFit === "contain" && path === p.media.thumbnail;
-      project.set(id, await jpegBox(path, { width: W - 28, height: CARD_IMG_H, fit: contain ? "contain" : "cover", background: contain ? C.panel : "#ffffff", position: "top", quality: 74 }));
+    [...featuredProjects, ...otherProjects].map(async (p) => {
+      const path = cardImagePath(p);
+      if (!path) return;
+      // Very wide images are shown whole on the card colour; the rest fill the box.
+      const meta = await sharp(publicFile(path)).metadata();
+      const wide = (meta.width ?? 1) / (meta.height ?? 1) > 2.0;
+      project.set(p.id, await jpegBox(path, { width: IMG_W, height: IMG_H, fit: wide ? "contain" : "cover", background: wide ? C.panel : "#ffffff", position: "top", quality: 74, scale: 2.6 }));
     }),
   );
   const cert = new Map<string, PdfImage>();
@@ -77,17 +90,17 @@ export async function loadPortfolioImages(data: CvData): Promise<PortfolioImages
     data.certifications
       .filter((c) => c.thumb)
       .map(async (c) => {
-        cert.set(c.id, await jpegBox(c.thumb as string, { ...THUMB, fit: "contain", background: C.panel, quality: 72, scale: 2.4 }));
+        cert.set(c.id, await jpegBox(c.thumb as string, { width: CERT_W, height: CERT_H, fit: "contain", background: C.panel, quality: 72, scale: 2.4 }));
       }),
   );
-  return { portrait, frame, project, cert };
+  return { portrait, project, cert, tools, contact };
 }
 
 // --------------------------------------------------------------------------
 // Small building blocks
 
 /** Uppercase, letter-spaced label such as "RESEARCH". */
-const label = (text: string, color = C.accent, size = 7.4): Run => ({ text: text.toUpperCase(), font: DM.bold, size, color, spacing: 1.8 });
+const label = (text: string, color = C.accent, size = 7.4, spacing = 1.8): Run => ({ text: text.toUpperCase(), font: DM.bold, size, color, spacing });
 
 /** Builds blocks at a given width without placing them anywhere, for use inside cards and columns. */
 function builder(doc: PDF, built: Built, width: number): Flow {
@@ -110,17 +123,17 @@ function stack(blocks: Block[]): Block {
   };
 }
 
-/** Panel with a thin rule border and a short gold tick on top, around blocks built at (width - 2 * pad). */
-function card(doc: PDF, built: Built, width: number, pad: number, make: (inner: Flow) => Block[]): Block {
+/** Panel with a thin rule border and a short gold tick on top, around blocks built at (width - 2 * pad). `minH` lets a row of cards share one height. */
+function card(doc: PDF, built: Built, width: number, pad: number, minH: number, make: (inner: Flow) => Block[]): Block {
   const inner = builder(doc, built, width - 2 * pad);
   const blocks = [inner.spacer(0), ...make(inner)];
-  const h = sum(blocks) + 2 * pad;
+  const h = Math.max(sum(blocks) + 2 * pad, minH);
   return {
     h,
     draw: (x, y) => {
       doc.save().rect(x, y, width, h).fill(C.panel).restore();
       doc.save().lineWidth(0.6).strokeColor(C.rule).rect(x + 0.3, y + 0.3, width - 0.6, h - 0.6).stroke().restore();
-      doc.save().lineWidth(2).strokeColor(C.gold).moveTo(x + pad, y + 1).lineTo(x + pad + 34, y + 1).stroke().restore();
+      doc.save().lineWidth(2).strokeColor(C.gold).moveTo(x + pad, y + 1).lineTo(x + pad + 28, y + 1).stroke().restore();
       let cy = y + pad;
       for (const b of blocks) {
         b.draw(x + pad, cy);
@@ -140,14 +153,33 @@ function columns(doc: PDF, built: Built, width: number, gap: number, cols: Array
   };
 }
 
+/** Items laid out `cols` to a row, each row as tall as its tallest item. `make` receives the row height to fill. */
+function gridRows<T>(items: T[], cols: number, colW: number, gap: number, make: (item: T, minH: number) => Block): Block[] {
+  const rows: Block[] = [];
+  for (let i = 0; i < items.length; i += cols) {
+    const chunk = items.slice(i, i + cols);
+    const h = Math.max(...chunk.map((it) => make(it, 0).h));
+    const blocks = chunk.map((it) => make(it, h));
+    rows.push({ h, draw: (x, y) => blocks.forEach((b, j) => b.draw(x + j * (colW + gap), y)) });
+  }
+  return rows;
+}
+
+interface PillStyle {
+  size: number;
+  h: number;
+  padX: number;
+  gap: number;
+}
+const PILL: PillStyle = { size: 6.9, h: 18, padX: 9, gap: 6 };
+const PILL_SMALL: PillStyle = { size: 5.7, h: 12.5, padX: 5.5, gap: 3.5 };
+
 /** Rounded outline buttons with real links, wrapped over as many rows as needed. */
-function pills(doc: PDF, width: number, links: Array<{ label: string; url: string }>): Block {
-  const padX = 9;
-  const h = 18;
-  const gap = 6;
-  const size = 6.9;
+function pills(doc: PDF, width: number, links: Array<{ label: string; url: string }>, st: PillStyle = PILL): Block {
+  const { size, h, padX, gap } = st;
+  const spacing = size < 6.5 ? 0.6 : 1;
   doc.font(DM.bold).fontSize(size);
-  const items = links.map((l) => ({ ...l, text: sanitize(l.label.toUpperCase()), w: doc.widthOfString(sanitize(l.label.toUpperCase()), { characterSpacing: 1 }) + 2 * padX }));
+  const items = links.map((l) => ({ ...l, text: sanitize(l.label.toUpperCase()), w: doc.widthOfString(sanitize(l.label.toUpperCase()), { characterSpacing: spacing }) + 2 * padX }));
   const rows: Array<typeof items> = [[]];
   let rowW = 0;
   for (const it of items) {
@@ -165,8 +197,8 @@ function pills(doc: PDF, width: number, links: Array<{ label: string; url: strin
         let cx = x;
         const cy = y + r * (h + gap);
         for (const it of row) {
-          doc.save().lineWidth(0.7).strokeColor(C.ink).roundedRect(cx, cy, it.w, h, 2).stroke().restore();
-          doc.font(DM.bold).fontSize(size).fillColor(C.ink).text(it.text, cx + padX, cy + (h - size) / 2 - 0.6, { lineBreak: false, characterSpacing: 1 });
+          doc.save().lineWidth(0.6).strokeColor(C.ink).roundedRect(cx, cy, it.w, h, 2).stroke().restore();
+          doc.font(DM.bold).fontSize(size).fillColor(C.ink).text(it.text, cx + padX, cy + (h - size) / 2 - 0.5, { lineBreak: false, characterSpacing: spacing });
           doc.link(cx, cy, it.w, h, it.url);
           cx += it.w + gap;
         }
@@ -176,19 +208,18 @@ function pills(doc: PDF, width: number, links: Array<{ label: string; url: strin
 }
 
 /** Up to three numbers with captions under a hairline. */
-function statRow(doc: PDF, width: number, stats: Array<{ value: string; label: string }>): Block {
+function statRow(doc: PDF, width: number, stats: Array<{ value: string; label: string }>, o: { value: number; label: number; h: number } = { value: 19, label: 6.9, h: 46 }): Block {
   const items = stats.slice(0, 3);
   if (items.length === 0) return { h: 0, draw: () => {} };
   const cw = width / 3;
-  const h = 46;
   return {
-    h,
+    h: o.h,
     draw: (x, y) => {
       doc.save().lineWidth(0.6).strokeColor(C.rule).moveTo(x, y + 0.3).lineTo(x + width, y + 0.3).stroke().restore();
       items.forEach((s, i) => {
         const cx = x + i * cw;
-        doc.font(CORMORANT.medium).fontSize(19).fillColor(C.ink).text(sanitize(s.value), cx, y + 8, { width: cw - 10, lineBreak: false, ellipsis: true });
-        doc.font(DM.regular).fontSize(6.9).fillColor(C.muted).text(sanitize(s.label), cx, y + 30, { width: cw - 12, height: 16, lineGap: 0.5, ellipsis: true });
+        doc.font(CORMORANT.medium).fontSize(o.value).fillColor(C.ink).text(sanitize(s.value), cx, y + o.h * 0.17, { width: cw - 4, lineBreak: false, ellipsis: true });
+        doc.font(DM.regular).fontSize(o.label).fillColor(C.muted).text(sanitize(s.label), cx, y + o.h * 0.17 + o.value * 1.12, { width: cw - 5, height: o.label * 2.7, lineGap: 0.3, ellipsis: true });
       });
     },
   };
@@ -196,64 +227,131 @@ function statRow(doc: PDF, width: number, stats: Array<{ value: string; label: s
 
 function image(doc: PDF, img: PdfImage | undefined, width: number, height: number): Block {
   if (!img) return { h: 0, draw: () => {} };
-  return { h: height, draw: (x, y) => void doc.image(img.data, x, y, { width, height }) };
+  return {
+    h: height,
+    draw: (x, y) => {
+      doc.image(img.data, x, y, { width, height });
+      doc.save().lineWidth(0.4).strokeColor(C.rule).rect(x, y, width, height).stroke().restore();
+    },
+  };
+}
+
+/** Small logo (or logos) followed by a name, with a hairline under it: one row of the skills list. */
+function iconLine(doc: PDF, width: number, text: string, icons: PdfImage[]): Block {
+  const rowH = 17;
+  const icon = 9.5;
+  return {
+    h: rowH,
+    draw: (x, y) => {
+      let cx = x;
+      icons.forEach((ic) => {
+        doc.image(ic.data, cx, y + (rowH - icon) / 2 - 1, { width: icon, height: icon });
+        cx += icon + 2.5;
+      });
+      if (icons.length === 0) cx += 0;
+      doc.font(DM.regular).fontSize(8.6).fillColor(C.text).text(sanitize(text), cx + 3, y + (rowH - 8.6) / 2 - 1.4, { lineBreak: false });
+      doc.save().lineWidth(0.4).strokeColor(C.rule).moveTo(x, y + rowH - 0.2).lineTo(x + width, y + rowH - 0.2).stroke().restore();
+    },
+  };
+}
+
+/** The tools a project uses: each word with its logo when there is one, wrapped over as many lines as needed. */
+function toolRow(doc: PDF, width: number, stackLine: string, tools: ToolIcons): Block {
+  const size = 6.6;
+  const icon = 7.6;
+  const lineH = 10.6;
+  const tokens = stackLine
+    .split(/\s*[·,]\s*/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 7);
+  doc.font(DM.medium).fontSize(size);
+  const items = tokens.map((t) => {
+    const logo = tools.forToken(t);
+    const text = sanitize(t);
+    return { text, logo, w: (logo ? icon + 2.5 : 0) + doc.widthOfString(text) + 7 };
+  });
+  const rows: Array<typeof items> = [[]];
+  let rowW = 0;
+  for (const it of items) {
+    if (rowW + it.w - 7 > width && rows[rows.length - 1].length) {
+      rows.push([]);
+      rowW = 0;
+    }
+    rows[rows.length - 1].push(it);
+    rowW += it.w;
+  }
+  return {
+    h: rows.length * lineH,
+    draw: (x, y) => {
+      rows.forEach((row, r) => {
+        let cx = x;
+        const cy = y + r * lineH;
+        for (const it of row) {
+          if (it.logo) {
+            doc.image(it.logo.data, cx, cy + (lineH - icon) / 2 - 0.4, { width: icon, height: icon });
+            cx += icon + 2.5;
+          }
+          doc.font(DM.medium).fontSize(size).fillColor(C.text).text(it.text, cx, cy + (lineH - size) / 2 - 0.9, { lineBreak: false });
+          cx += doc.widthOfString(it.text) + 7;
+        }
+      });
+    },
+  };
 }
 
 const bookmark = (doc: PDF, title: string): Block => ({ h: 0, draw: () => void doc.outline.addItem(sanitize(title)) });
 
-/** Section opener: small label, large title with an italic accent word, a gold divider and one line of context. */
+/** Section opener: small label, title with an italic accent word, a short gold divider and (optionally) one line of context. */
 function sectionIntro(doc: PDF, f: Flow, tag: string, before: string, italic: string, after: string, intro?: string): Block[] {
   const title: Run[] = [{ text: before }, { text: italic, font: CORMORANT.italic, color: C.accent }, { text: after }];
   return [
     bookmark(doc, `${before}${italic}${after}`.trim()),
-    f.spacer(4),
-    f.text([label(tag)], { ...body, size: 7.4, align: "center" }),
-    f.spacer(3),
-    f.text(title, { font: CORMORANT.medium, size: 31, color: C.ink, lineHeight: 1.1, align: "center" }),
     f.spacer(8),
+    f.text([label(tag, C.accent, 7)], { ...body, size: 7, align: "center" }),
+    f.spacer(2),
+    f.text(title, { font: CORMORANT.medium, size: 25, color: C.ink, lineHeight: 1.1, align: "center" }),
+    f.spacer(6),
     {
       h: 2,
-      draw: (x, y) => void doc.save().lineWidth(1.2).strokeColor(C.gold).moveTo(x + W / 2 - 18, y + 1).lineTo(x + W / 2 + 18, y + 1).stroke().restore(),
+      draw: (x, y) => void doc.save().lineWidth(1.2).strokeColor(C.gold).moveTo(x + W / 2 - 16, y + 1).lineTo(x + W / 2 + 16, y + 1).stroke().restore(),
     },
-    ...(intro ? [f.spacer(9), f.text(intro, { ...body, color: C.muted, align: "center", size: 9.3 })] : []),
-    f.spacer(20),
+    ...(intro ? [f.spacer(6), f.text(intro, { ...body, color: C.muted, align: "center", size: 8.4 })] : []),
+    f.spacer(12),
   ];
-}
-
-/** Starts a new page unless this one is still empty. */
-function freshPage(f: Flow): void {
-  if (f.y > f.top + 0.5) f.newPage();
 }
 
 // --------------------------------------------------------------------------
 // Cards
 
-function projectCard(doc: PDF, built: Built, p: ProjectItem, images: PortfolioImages): Block {
-  return card(doc, built, W, 14, (c) => {
+function projectCard(doc: PDF, built: Built, p: ProjectItem, images: PortfolioImages, minH: number): Block {
+  return card(doc, built, COL3, PAD, minH, (c) => {
     const status = p.status ? statusView[p.status].label : "";
     const meta = [status, p.team].filter(Boolean).join("  ·  ");
     const links = proofLinks(p).map((l) => ({ label: l.label, url: l.url }));
+    const hasImage = images.project.has(p.id);
     return [
-      image(doc, images.project.get(p.id), W - 28, CARD_IMG_H),
-      ...(images.project.has(p.id) ? [c.spacer(11)] : []),
-      c.text([label(meta || "Project")], { ...body, size: 7 }),
-      c.spacer(2),
-      c.text(titleOf(p), { font: CORMORANT.medium, size: 22, color: C.ink, lineHeight: 1.15 }),
-      c.text(stackOf(p), { ...small, spacing: 0.3 }),
-      c.spacer(6),
-      c.text(blurbOf(p) === p.summary ? p.summary : p.summary, { ...body, size: 8.6 }),
+      image(doc, images.project.get(p.id), IMG_W, IMG_H),
+      ...(hasImage ? [c.spacer(7)] : []),
+      c.text([label(meta || "Project", C.accent, 5.6, 1.1)], { ...body, size: 5.6 }),
+      c.spacer(1.5),
+      c.text(titleOf(p), { font: CORMORANT.medium, size: 14.5, color: C.ink, lineHeight: 1.1 }),
+      c.spacer(3.5),
+      toolRow(doc, IMG_W, stackOf(p), images.tools),
       c.spacer(4),
-      ...p.bullets.slice(0, 2).flatMap((b) => [c.bullet(b, { ...body, size: 8.1, color: C.text, lineHeight: 1.45 }, { glyph: "–", glyphColor: C.accent, indent: 10 }), c.spacer(1.5)]),
-      c.spacer(6),
-      statRow(doc, W - 28, p.stats ?? []),
-      ...(p.stats?.length ? [c.spacer(8)] : []),
-      ...(links.length ? [pills(doc, W - 28, links)] : []),
+      c.text(p.summary, { ...body, size: 7.1, lineHeight: 1.42 }),
+      c.spacer(5),
+      statRow(doc, IMG_W, p.stats ?? [], { value: 12.5, label: 5.6, h: 38 }),
+      ...(p.stats?.length ? [c.spacer(4)] : []),
+      ...(links.length ? [pills(doc, IMG_W, links, PILL_SMALL)] : []),
     ];
   });
 }
 
-function researchCard(doc: PDF, built: Built, r: ResearchCard): Block {
-  return card(doc, built, W, 14, (c) => {
+function researchCard(doc: PDF, built: Built, r: ResearchCard, minH: number): Block {
+  const pad = 10;
+  const inner = COL2 - 2 * pad;
+  return card(doc, built, COL2, pad, minH, (c) => {
     const authors: Run[] = [];
     r.authors?.forEach((a, i) => {
       authors.push(a === r.highlightAuthor ? { text: a, font: DM.bold, color: C.ink } : { text: a });
@@ -264,23 +362,39 @@ function researchCard(doc: PDF, built: Built, r: ResearchCard): Block {
       ...(r.main ? [{ label: r.main.cta, url: absoluteUrl(r.main.link.url) }] : []),
     ];
     return [
-      c.text([label(r.eyebrow), { text: "   " }, label(r.status, C.muted)], { ...body, size: 7 }),
-      c.spacer(4),
-      c.text(r.title, { font: CORMORANT.medium, size: 19, color: C.ink, lineHeight: 1.15 }),
+      c.text([label(r.eyebrow, C.accent, 5.8, 1.2), { text: "   " }, label(r.status, C.muted, 5.8, 1.2)], { ...body, size: 5.8 }),
       c.spacer(3),
-      c.text(r.authors ? authors : (r.stack ?? ""), { ...small, lineHeight: 1.45 }),
-      c.spacer(6),
-      c.text(r.summary.join(" "), { ...body, size: 8.6 }),
+      c.text(r.title, { font: CORMORANT.medium, size: 14.5, color: C.ink, lineHeight: 1.12 }),
+      c.spacer(3),
+      c.text(r.authors ? authors : (r.stack ?? ""), { ...small, size: 6.8, lineHeight: 1.4 }),
+      c.spacer(5),
+      c.text(r.summary.join(" "), { ...body, size: 7.5, lineHeight: 1.45 }),
+      c.spacer(3),
+      ...r.highlights.slice(0, 2).flatMap((b) => [c.bullet(b, { ...body, size: 7.2, lineHeight: 1.4 }, { glyph: "–", glyphColor: C.accent, indent: 9 }), c.spacer(1.5)]),
       c.spacer(4),
-      ...r.highlights.slice(0, 2).flatMap((b) => [c.bullet(b, { ...body, size: 8, lineHeight: 1.45 }, { glyph: "–", glyphColor: C.accent, indent: 10 }), c.spacer(1.5)]),
+      statRow(doc, inner, r.stats, { value: 15, label: 6, h: 36 }),
+      ...(r.stats.length ? [c.spacer(4)] : []),
+      c.text(r.keywords.join("  ·  "), { ...small, size: 6.3, lineHeight: 1.4 }),
       c.spacer(6),
-      statRow(doc, W - 28, r.stats),
-      ...(r.stats.length ? [c.spacer(6)] : []),
-      c.text(r.keywords.map((k) => k).join("   ·   "), { ...small, size: 7.2 }),
-      c.spacer(8),
-      ...(links.length ? [pills(doc, W - 28, links)] : []),
+      ...(links.length ? [pills(doc, inner, links, PILL_SMALL)] : []),
     ];
   });
+}
+
+/** One role: dates, title, organisation, two bullets and its proof links. */
+function roleColumn(doc: PDF, e: CvData["experience"][number]) {
+  return (inner: Flow): Block[] => {
+    const links = (e.links ?? []).map((l) => ({ label: l.label, url: absoluteUrl(l.url) }));
+    return [
+      inner.text([label(e.dateRange, C.accent, 5.8, 1.2)], { ...body, size: 5.8 }),
+      inner.spacer(2),
+      inner.text(e.role, { font: CORMORANT.medium, size: 13.5, color: C.ink, lineHeight: 1.12 }),
+      inner.text([e.orgUrl ? link(e.org, e.orgUrl, { font: DM.medium, color: C.ink, underline: true }) : { text: e.org, font: DM.medium, color: C.ink }, { text: `  ·  ${e.location}`, color: C.muted }], { ...body, size: 7.2, lineHeight: 1.45 }),
+      inner.spacer(4),
+      ...e.bullets.slice(0, 2).flatMap((b) => [inner.bullet(b, { ...body, size: 7.3, lineHeight: 1.42 }, { glyph: "–", glyphColor: C.accent, indent: 9 }), inner.spacer(1.5)]),
+      ...(links.length ? [inner.spacer(3), pills(doc, COL2, links, PILL_SMALL)] : []),
+    ];
+  };
 }
 
 // --------------------------------------------------------------------------
@@ -301,11 +415,45 @@ function drawQr(doc: PDF, text: string, x: number, y: number, size: number): voi
   doc.restore();
 }
 
+/** The QR code with its caption on the left, and the profile links (icon, then address, all clickable) beside it. */
+function connectBlock(doc: PDF, images: PortfolioImages, c: ReturnType<typeof contactDetails>): Block {
+  const qs = 122;
+  const rowH = 30;
+  const rows = [
+    { icon: images.contact.email, text: c.email.text, url: c.email.url },
+    { icon: images.contact.linkedin, text: c.linkedin.text, url: c.linkedin.url },
+    { icon: images.contact.github, text: c.github.text, url: c.github.url },
+    { icon: images.contact.website, text: c.site.text, url: c.site.url },
+  ];
+  const h = Math.max(qs + 24, 22 + rows.length * rowH);
+  return {
+    h,
+    draw: (x, y) => {
+      drawQr(doc, c.site.url, x, y, qs);
+      doc.save().lineWidth(0.6).strokeColor(C.rule).rect(x, y, qs, qs).stroke().restore();
+      doc.link(x, y, qs, qs, c.site.url);
+      doc.font(DM.bold).fontSize(6).fillColor(C.accent).text("SCAN TO OPEN THE WEBSITE", x, y + qs + 9, { width: qs, align: "center", lineBreak: false, characterSpacing: 1.1 });
+
+      const lx = x + qs + 34;
+      doc.font(DM.bold).fontSize(6.4).fillColor(C.accent).text("FIND ME ONLINE", lx, y + 2, { lineBreak: false, characterSpacing: 1.6 });
+      rows.forEach((r, i) => {
+        const ry = y + 22 + i * rowH;
+        doc.save().lineWidth(0.5).strokeColor(C.rule).moveTo(lx, ry).lineTo(x + W, ry).stroke().restore();
+        const icon = 13;
+        doc.image(r.icon.data, lx, ry + (rowH - icon) / 2, { width: icon, height: icon });
+        const text = sanitize(r.text);
+        doc.font(DM.medium).fontSize(10.5).fillColor(C.ink).text(text, lx + icon + 12, ry + (rowH - 10.5) / 2 - 1.2, { lineBreak: false, underline: true, link: r.url });
+        doc.link(lx, ry, x + W - lx, rowH, r.url);
+      });
+      doc.save().lineWidth(0.5).strokeColor(C.rule).moveTo(lx, y + 22 + rows.length * rowH).lineTo(x + W, y + 22 + rows.length * rowH).stroke().restore();
+    },
+  };
+}
+
 // --------------------------------------------------------------------------
 
 export function buildPortfolio(data: CvData, images: PortfolioImages): Built {
   const { profile } = data;
-  const site = profile.siteUrl;
   const built = createDocument(
     {
       title: `${profile.name} - Portfolio`,
@@ -328,12 +476,12 @@ export function buildPortfolio(data: CvData, images: PortfolioImages): Built {
   const tagline = "Building AI systems that hold up";
 
   doc.save().lineWidth(0.8).strokeColor(C.accent).moveTo(MX, 92).lineTo(MX + 26, 92).stroke().restore();
-  doc.font(DM.bold).fontSize(7.6).fillColor(C.accent).text("AI SYSTEMS BUILDER  ·  PORTFOLIO", MX + 36, 88.5, { lineBreak: false, characterSpacing: 2 });
+  doc.font(DM.bold).fontSize(7.6).fillColor(C.accent).text("PORTFOLIO", MX + 36, 88.5, { lineBreak: false, characterSpacing: 2 });
   doc.font(CORMORANT.medium).fontSize(48).fillColor(C.ink);
   doc.text(sanitize(nameLines[0]), MX, 112, { lineBreak: false });
   doc.text(sanitize(nameLines[1]), MX, 160, { lineBreak: false });
 
-  const coverFlow = new Flow({ doc, pager: built.pager, x: MX, width: 252, top: 226, bottom: 470, page: 1 });
+  const coverFlow = new Flow({ doc, pager: built.pager, x: MX, width: 252, top: 226, bottom: 700, page: 1 });
   coverFlow.place(
     coverFlow.text(
       [{ text: `${tagline} — from multi-agent software to ` }, { text: "signal research", font: CORMORANT.italic, color: C.accent }, { text: "." }],
@@ -344,45 +492,18 @@ export function buildPortfolio(data: CvData, images: PortfolioImages): Built {
       "An ETE student at RUET who builds end to end: a 70+ agent workspace, a governed code-evolution framework, and a lightweight radio-signal classifier now under peer review.",
       { ...body, color: C.muted, size: 9.2 },
     ),
-    coverFlow.spacer(16),
-    ...[
-      ["Email", c.email.text, c.email.url],
-      ["LinkedIn", c.linkedin.text, c.linkedin.url],
-      ["GitHub", c.github.text, c.github.url],
-      ["Website", c.site.text, c.site.url],
-    ].flatMap(([k, t, u]) => [
-      coverFlow.text([label(k, C.muted, 6.6), { text: "     " }, link(t, u, { font: DM.medium, color: C.ink, underline: true })], { ...body, size: 8.4, lineHeight: 1.5 }),
-      coverFlow.spacer(3),
-    ]),
   );
 
-  // Portrait inside the ornate gold frame (frame drawn last so its flourishes sit over the photo corners)
-  const fw = 232;
-  const fh = (fw * images.frame.height) / images.frame.width;
-  const fx = A4.width - MX - fw + 6;
-  const fy = 62;
-  const inX = fx + 28;
-  const inY = fy + 30;
-  const inW = fw - 56;
-  const inH = fh - 60;
-  doc.save().rect(inX, inY, inW, inH).clip();
-  doc.image(images.portrait.data, inX, inY, { width: inW, height: inH });
-  doc.restore();
-  doc.image(images.frame.data, fx, fy, { width: fw, height: fh });
-
-  // Headline numbers
-  const stats = keyNumbers();
-  const sy = 452;
-  doc.save().lineWidth(0.7).strokeColor(C.ink).moveTo(MX, sy).lineTo(MX + W, sy).stroke().restore();
-  doc.save().lineWidth(0.7).strokeColor(C.ink).moveTo(MX, sy + 58).lineTo(MX + W, sy + 58).stroke().restore();
-  stats.forEach((s, i) => {
-    const cw = W / stats.length;
-    doc.font(CORMORANT.medium).fontSize(26).fillColor(C.ink).text(sanitize(s.value), MX + i * cw, sy + 10, { width: cw, align: "center", lineBreak: false });
-    doc.font(DM.regular).fontSize(7).fillColor(C.muted).text(sanitize(s.label), MX + i * cw + 8, sy + 41, { width: cw - 16, align: "center", lineBreak: false });
-  });
+  // Portrait: just the photo, no frame
+  const pw = 196;
+  const ph = (pw * images.portrait.height) / images.portrait.width;
+  const px = A4.width - MX - pw;
+  const py = 74;
+  doc.image(images.portrait.data, px, py, { width: pw, height: ph });
 
   // About
-  const aboutFlow = new Flow({ doc, pager: built.pager, x: MX, width: W, top: 540, bottom: BOTTOM, page: 1 });
+  const aboutTop = Math.max(coverFlow.y, py + ph) + 34;
+  const aboutFlow = new Flow({ doc, pager: built.pager, x: MX, width: W, top: aboutTop, bottom: BOTTOM, page: 1 });
   aboutFlow.place(
     aboutFlow.text([label("About")], { ...body, size: 7.4 }),
     aboutFlow.spacer(5),
@@ -399,177 +520,109 @@ export function buildPortfolio(data: CvData, images: PortfolioImages): Built {
   );
 
   // ============================ What I do + Work ============================
+  // One flow for everything after the cover: sections follow each other on the page instead of each opening a new one.
   const flow = new Flow({ doc, pager: built.pager, x: MX, width: W, top: TOP, bottom: BOTTOM, page: 1 });
-  flow.newPage();
+  flow.y = aboutFlow.y + 18;
+
+  flow.hold(...sectionIntro(doc, flow, "How I can help", "What I ", "do", ""));
   flow.place(
-    ...sectionIntro(doc, flow, "How I can help", "What I ", "do", "", "Four things I take from idea to something that runs."),
+    columns(doc, built, W, 14, services.map((s) => (inner: Flow) => [
+      inner.rule(C.ink, 0.8, 0, 7),
+      inner.text(s.title, { font: CORMORANT.medium, size: 13.5, color: C.ink, lineHeight: 1.15 }),
+      inner.spacer(3),
+      inner.text(s.text, { ...body, size: 7.4, lineHeight: 1.45, color: C.muted }),
+    ])),
+    flow.spacer(8),
   );
-  for (let i = 0; i < services.length; i += 2) {
-    flow.place(
-      columns(doc, built, W, 14, services.slice(i, i + 2).map((s) => (inner: Flow) => [
-        inner.rule(C.ink, 0.8, 0, 9),
-        inner.text(s.title, { font: CORMORANT.medium, size: 17, color: C.ink, lineHeight: 1.15 }),
-        inner.spacer(5),
-        inner.text(s.text, { ...body, size: 8.6, color: C.muted }),
-      ])),
-      flow.spacer(18),
-    );
-  }
 
-  flow.place(flow.spacer(14), ...sectionIntro(doc, flow, "Selected work", "Things I've ", "built", "", "Each one links to its code, a live version or a film."));
-  const cardProjects = [...featuredProjects, ...EXTRA_CARDS.map((id) => data.projects.find((p) => p.id === id)).filter((p): p is ProjectItem => Boolean(p))];
-  cardProjects.forEach((p) => flow.place(projectCard(doc, built, p, images), flow.spacer(16)));
-
-  // More projects
-  const shown = new Set(cardProjects.map((p) => p.id));
-  const rest = otherProjects.filter((p) => !shown.has(p.id));
-  if (rest.length) {
-    flow.hold(flow.spacer(6), bookmark(doc, "More projects"), flow.text([label("More projects")], { ...body, size: 7.4 }), flow.spacer(6), flow.rule(C.ink, 0.8, 0, 6));
-    rest.forEach((p) => {
-      const links = proofLinks(p);
-      flow.place(
-        flow.text(
-          [
-            { text: titleOf(p), font: CORMORANT.semibold, size: 13, color: C.ink },
-            { text: `   ${blurbOf(p).replace(/\.+$/, "")}.`, font: DM.regular, size: 8.4, color: C.muted },
-          ],
-          { ...body, lineHeight: 1.4 },
-        ),
-        flow.spacer(2),
-        flow.text(links.flatMap((l, i): Run[] => [...(i ? [{ text: "   ·   " }] : []), link(l.label, l.url, { color: C.accent, underline: true, font: DM.medium })]), { ...small, size: 7.6 }),
-        flow.rule(C.rule, 0.5, 6, 6),
-      );
-    });
-  }
+  flow.hold(...sectionIntro(doc, flow, "Selected work", "Things I've ", "built", "", "Each one links to its code, a live version or a film."));
+  const listed = [...featuredProjects, ...otherProjects];
+  const rows = gridRows(listed, 3, COL3, GAP, (p, minH) => projectCard(doc, built, p, images, minH));
+  rows.forEach((row) => flow.place(row, flow.spacer(GAP)));
 
   // ============================ Research ============================
-  freshPage(flow);
-  flow.place(...sectionIntro(doc, flow, "Research", "Papers and ", "ongoing", " research", "Where a paper is still under review, the manuscript is shared on request."));
-  researchCards.forEach((r) => flow.place(researchCard(doc, built, r), flow.spacer(16)));
+  flow.hold(flow.spacer(8), ...sectionIntro(doc, flow, "Research", "Papers and ", "ongoing", " research", "Where a paper is still under review, the manuscript is shared on request."));
+  gridRows(researchCards, 2, COL2, 12, (r, minH) => researchCard(doc, built, r, minH)).forEach((row) => flow.place(row, flow.spacer(12)));
 
   // ============================ Experience ============================
-  freshPage(flow);
-  flow.place(...sectionIntro(doc, flow, "Experience", "Roles & ", "teams", ""));
-  data.experience.forEach((e) => {
-    const links = (e.links ?? []).map((l) => ({ label: l.label, url: absoluteUrl(l.url) }));
-    flow.place(
-      flow.dateLine(
-        [{ text: e.role, font: CORMORANT.medium, size: 15.5, color: C.ink }],
-        [{ text: e.dateRange.toUpperCase(), font: DM.bold, size: 6.9, color: C.accent, spacing: 1.2 }],
-        { ...body, size: 15.5 },
-        { ...body, size: 7, align: "right" },
-      ),
-      flow.text(
-        [e.orgUrl ? link(e.org, e.orgUrl, { font: DM.medium, color: C.ink, underline: true }) : { text: e.org, font: DM.medium, color: C.ink }, { text: `   ·   ${e.location}`, color: C.muted }],
-        { ...body, size: 8.4 },
-      ),
-      flow.spacer(5),
-      ...e.bullets.slice(0, 2).flatMap((b) => [flow.bullet(b, { ...body, size: 8.4, lineHeight: 1.48 }, { glyph: "–", glyphColor: C.accent, indent: 10 }), flow.spacer(1.5)]),
-      ...(links.length ? [flow.spacer(5), pills(doc, W, links)] : []),
-      flow.rule(C.rule, 0.5, 9, 9),
-    );
-  });
+  flow.hold(flow.spacer(8), ...sectionIntro(doc, flow, "Experience", "Roles & ", "teams", ""));
+  for (let i = 0; i < data.experience.length; i += 2) {
+    const pair = data.experience.slice(i, i + 2);
+    flow.place(columns(doc, built, W, 12, pair.map((e) => roleColumn(doc, e))), flow.rule(C.rule, 0.5, 7, 7));
+  }
 
   // ============================ Skills, education, honors ============================
-  freshPage(flow);
-  flow.place(...sectionIntro(doc, flow, "Skills", "Tools I ", "reach for", ""));
+  flow.hold(flow.spacer(8), ...sectionIntro(doc, flow, "Skills", "Tools I ", "reach for", ""));
   flow.place(
     columns(doc, built, W, 18, data.skills.map((tier) => (inner: Flow) => [
       inner.text([label(tier.label)], { ...body, size: 7 }),
       inner.spacer(3),
-      inner.text(tier.description, { font: CORMORANT.italic, size: 13, color: C.ink, lineHeight: 1.2 }),
-      inner.spacer(5),
-      inner.rule(C.ink, 0.7, 0, 6),
-      ...tier.items.flatMap((it) => [inner.text(it, { ...body, size: 8.6, lineHeight: 1.4 }), inner.rule(C.rule, 0.4, 4, 4)]),
+      inner.text(tier.description, { font: CORMORANT.italic, size: 12, color: C.ink, lineHeight: 1.2 }),
+      inner.spacer(4),
+      inner.rule(C.ink, 0.7, 0, 3),
+      ...tier.items.map((it) => iconLine(doc, inner.width, it, images.tools.forSkill(it))),
     ])),
-    flow.spacer(22),
+    flow.spacer(16),
   );
 
   flow.place(
     columns(doc, built, W, 24, [
       (inner) => [
         inner.text([label("Education")], { ...body, size: 7 }),
-        inner.spacer(6),
+        inner.spacer(5),
         ...data.education.flatMap((e) => [
-          inner.text(e.url ? [link(e.institution, e.url, { font: CORMORANT.medium, size: 14.5, color: C.ink, underline: true })] : [{ text: e.institution, font: CORMORANT.medium, size: 14.5, color: C.ink }], { ...body, size: 14.5, lineHeight: 1.2 }),
-          inner.text(e.degree, { ...body, size: 8.4 }),
-          inner.text(`${e.dateRange}  ·  ${e.location}`, small),
-          inner.spacer(10),
+          inner.text(e.url ? [link(e.institution, e.url, { font: CORMORANT.medium, size: 13.5, color: C.ink, underline: true })] : [{ text: e.institution, font: CORMORANT.medium, size: 13.5, color: C.ink }], { ...body, size: 13.5, lineHeight: 1.2 }),
+          inner.text(e.degree, { ...body, size: 8 }),
+          inner.text(`${e.dateRange}  ·  ${e.location}`, { ...small, size: 7.2 }),
+          inner.spacer(8),
         ]),
         inner.text([label("Languages")], { ...body, size: 7 }),
-        inner.spacer(4),
-        inner.text(profile.languages.map((l) => `${l.name} (${l.level})`).join("  ·  "), { ...body, size: 8.6 }),
+        inner.spacer(3),
+        inner.text(profile.languages.map((l) => `${l.name} (${l.level})`).join("  ·  "), { ...body, size: 8.2 }),
       ],
       (inner) => [
         inner.text([label("Honors")], { ...body, size: 7 }),
-        inner.spacer(6),
+        inner.spacer(5),
         ...data.honors.flatMap((h) => [
-          inner.text(h.url ? [link(h.name, h.url, { font: DM.medium, color: C.ink, underline: true })] : h.name, { ...body, size: 8.8, color: C.ink, lineHeight: 1.4 }),
-          inner.text(h.year, { ...small, color: C.accent }),
-          inner.spacer(7),
+          inner.text(h.url ? [link(h.name, h.url, { font: DM.medium, color: C.ink, underline: true })] : h.name, { ...body, size: 8.2, color: C.ink, lineHeight: 1.35 }),
+          inner.text(h.year, { ...small, size: 7, color: C.accent }),
+          inner.spacer(5),
         ]),
       ],
     ]),
+    flow.spacer(8),
   );
 
   // ============================ Certificates ============================
-  freshPage(flow);
-  flow.place(...sectionIntro(doc, flow, "Certificates", "Proof, not just ", "claims", "", "Each thumbnail opens the certificate; verify links go to the issuer."));
+  flow.hold(flow.spacer(8), ...sectionIntro(doc, flow, "Certificates", "Proof, not just ", "claims", "", "Each thumbnail opens the certificate; verify links go to the issuer."));
   const certs = data.certifications.filter((x) => images.cert.has(x.id));
-  const perRow = 3;
-  for (let i = 0; i < certs.length; i += perRow) {
-    const row = certs.slice(i, i + perRow);
-    flow.place(
-      columns(doc, built, W, 14, [...row, ...Array(perRow - row.length).fill(undefined)].map((cert: CertificationItem | undefined) => (inner: Flow) => {
-        if (!cert) return [];
-        const url = certificateUrl(cert);
-        const verify = cert.verifyUrl;
-        const thumb = images.cert.get(cert.id);
-        const cw = (W - 28) / 3;
-        const imgH = (cw * THUMB.height) / THUMB.width;
-        const blk: Block = {
-          h: imgH,
-          draw: (x, y) => {
-            if (!thumb) return;
-            doc.image(thumb.data, x, y, { width: cw, height: imgH });
-            doc.save().lineWidth(0.5).strokeColor(C.rule).rect(x, y, cw, imgH).stroke().restore();
-            if (url) doc.link(x, y, cw, imgH, url);
-          },
-        };
-        return [
-          blk,
-          inner.spacer(5),
-          inner.text([label(cert.year ?? "", C.accent, 6.4)], { ...body, size: 6.4 }),
-          inner.text(url ? [link(cert.name, url, { font: DM.medium, color: C.ink })] : cert.name, { ...body, size: 8, lineHeight: 1.35 }),
-          inner.text([{ text: cert.issuer }, ...(verify ? [{ text: "  ·  " }, link("Verify", verify, { color: C.accent, underline: true })] : [])], { ...small, size: 7 }),
-          inner.spacer(12),
-        ];
-      })),
-    );
-  }
-
-  // ============================ QR code ============================
-  freshPage(flow);
-  const qrFrameW = 300;
-  const qrFrameH = (qrFrameW * images.frame.height) / images.frame.width;
-  flow.place(
-    ...sectionIntro(doc, flow, "Interactive version", "See it ", "live", "", "The website has the demos, films and full project write-ups that a PDF cannot hold."),
-    {
-      h: qrFrameH + 8,
+  gridRows(certs, CERT_COLS, CERT_W, GAP, (cert: CertificationItem) => {
+    const url = certificateUrl(cert);
+    const verify = cert.verifyUrl;
+    const thumb = images.cert.get(cert.id);
+    const f = builder(doc, built, CERT_W);
+    const blk: Block = {
+      h: CERT_H,
       draw: (x, y) => {
-        const fx2 = x + (W - qrFrameW) / 2;
-        const qs = 150;
-        const qx = fx2 + (qrFrameW - qs) / 2;
-        const qy = y + qrFrameH / 2 - qs / 2 - 14;
-        drawQr(doc, site, qx, qy, qs);
-        doc.save().lineWidth(0.6).strokeColor(C.rule).rect(qx, qy, qs, qs).stroke().restore();
-        doc.link(qx, qy, qs, qs, site);
-        doc.font(DM.bold).fontSize(7).fillColor(C.accent).text("SCAN TO OPEN THE WEBSITE", fx2, qy + qs + 13, { width: qrFrameW, align: "center", lineBreak: false, characterSpacing: 1.6 });
-        doc.font(CORMORANT.medium).fontSize(13).fillColor(C.ink).text(sanitize(c.site.text), fx2, qy + qs + 29, { width: qrFrameW, align: "center", lineBreak: false, link: site, underline: true });
-        doc.image(images.frame.data, fx2, y, { width: qrFrameW, height: qrFrameH });
+        if (!thumb) return;
+        doc.image(thumb.data, x, y, { width: CERT_W, height: CERT_H });
+        doc.save().lineWidth(0.5).strokeColor(C.rule).rect(x, y, CERT_W, CERT_H).stroke().restore();
+        if (url) doc.link(x, y, CERT_W, CERT_H, url);
       },
-    },
-  );
+    };
+    return stack([
+      blk,
+      f.spacer(4),
+      f.text([label(cert.year ?? "", C.accent, 5.6, 1.1)], { ...body, size: 5.6 }),
+      f.text(url ? [link(cert.name, url, { font: DM.medium, color: C.ink })] : cert.name, { ...body, size: 6.9, lineHeight: 1.32 }),
+      f.text([{ text: cert.issuer }, ...(verify ? [{ text: "  ·  " }, link("Verify", verify, { color: C.accent, underline: true })] : [])], { ...small, size: 6.2, lineHeight: 1.4 }),
+      f.spacer(9),
+    ]);
+  }).forEach((row) => flow.place(row));
+
+  // ============================ QR code and profile links ============================
+  flow.hold(flow.spacer(6), ...sectionIntro(doc, flow, "Interactive version", "See it ", "live", "", "The website has the demos, films and full project write-ups that a PDF cannot hold."));
+  flow.place(connectBlock(doc, images, c));
 
   // ============================ Footers ============================
   const total = built.pager.count;
@@ -578,7 +631,6 @@ export function buildPortfolio(data: CvData, images: PortfolioImages): Built {
     doc.save().lineWidth(0.5).strokeColor(C.rule).moveTo(MX, A4.height - 44).lineTo(MX + W, A4.height - 44).stroke().restore();
     doc.font(DM.regular).fontSize(7).fillColor(C.muted);
     doc.text(sanitize(`${profile.name}  ·  Portfolio`), MX, A4.height - 36, { lineBreak: false, characterSpacing: 0.6 });
-    doc.text(sanitize(c.site.text), MX, A4.height - 36, { width: W, align: "center", lineBreak: false, link: site });
     doc.text(`${i + 1} / ${total}`, MX, A4.height - 36, { width: W, align: "right", lineBreak: false });
   }
 
