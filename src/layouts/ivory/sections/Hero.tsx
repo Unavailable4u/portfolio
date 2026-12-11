@@ -1,15 +1,20 @@
 import { profile } from "../../../data/profile";
+import { portfolioPdf } from "../../../lib/cv";
 import { photos } from "../content";
+import Icon from "../Icon";
+
+/** The full name on two lines, the family part on the second: "S. M. Shuaib" / "Islam Sayad". */
+const nameWords = profile.name.split(/\s+/);
+const nameLines = [nameWords.slice(0, -2).join(" "), nameWords.slice(-2).join(" ")];
 
 function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero-copy">
         <span className="label">AI Systems Builder</span>
-        <p className="full">{profile.name}</p>
-        <h1>
-          <span>Shuaib</span>
-          <span>{profile.shortName}</span>
+        <h1 aria-label={profile.name}>
+          <span aria-hidden="true">{nameLines[0]}</span>
+          <span aria-hidden="true">{nameLines[1]}</span>
         </h1>
         <p className="sub">
           Building AI systems that <em>hold up</em> — from multi-agent software to signal research.
@@ -27,6 +32,9 @@ function Hero() {
           </a>
           <a className="tlink" href="#research">
             Read the research
+          </a>
+          <a className="tlink tlink-dl" href={portfolioPdf.file} download>
+            <Icon name="download" /> Portfolio PDF
           </a>
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { useClickOutside } from "../../hooks/useClickOutside";
-import { cvStyles } from "../../lib/cv";
+import { cvStyles, portfolioPdf } from "../../lib/cv";
 import { openCvPreview } from "../../lib/cvPreview";
 import Icon from "./Icon";
 
@@ -30,7 +30,15 @@ function IvoryCvMenu() {
       </button>
       {open && (
         <div id={panelId} className="cvm-panel">
-          <h3>Choose a style</h3>
+          <h3>Portfolio</h3>
+          <a className="cvm-item cvm-portfolio" href={portfolioPdf.file} download onClick={close}>
+            <div>
+              <b>{portfolioPdf.label}</b>
+              <span>{portfolioPdf.description}</span>
+            </div>
+            <Icon name="download" />
+          </a>
+          <h3 className="cvm-sub">CV, choose a style</h3>
           {cvStyles.map((style) => (
             <a key={style.id} className="cvm-item" href={style.file} download onClick={close}>
               <div>

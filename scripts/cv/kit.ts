@@ -29,7 +29,7 @@ export interface TextStyle {
   /** Line height as a multiple of the font size. Default 1.3. */
   lineHeight?: number;
   spacing?: number;
-  align?: "left" | "center" | "right";
+  align?: "left" | "center" | "right" | "justify";
 }
 
 interface Piece {
@@ -104,6 +104,7 @@ export function createDocument(meta: Meta, onPage?: (page: number) => void): Bui
     size: "A4",
     margin: 0,
     autoFirstPage: false,
+    bufferPages: true,
     lang: "en-US",
     displayTitle: true,
     info: {
@@ -162,9 +163,11 @@ function toWords(doc: PDF, runs: Run[], base: TextStyle): Word[] {
       if (part === "") continue;
       if (/^\s+$/.test(part)) {
         const sp = pieceFrom(doc, run, " ", base);
-        lastSpace = sp.width;
-        if (cur.length > 0) finish(sp.width);
-        else if (words.length > 0) words[words.length - 1].gap = sp.width;
+        // Letter-spaced text (small caps labels) needs a wider word gap, or the words run together.
+        const gapWidth = sp.width + sp.spacing * 2;
+        lastSpace = gapWidth;
+        if (cur.length > 0) finish(gapWidth);
+        else if (words.length > 0) words[words.length - 1].gap = gapWidth;
       } else {
         cur.push(pieceFrom(doc, run, part, base));
       }
@@ -193,37 +196,60 @@ function breakLines(words: Word[], width: number): Line[] {
   return lines;
 }
 
-function drawLine(doc: PDF, line: Line, x: number, y: number, lineH: number, width: number, align: string): void {
+/** Font ascender and descender as fractions of the font size (PDFKit keeps them per 1000 units). */
+function metrics(doc: PDF, font: string): { asc: number; desc: number } {
+  doc.font(font);
+  const f = (doc as unknown as { _font: { ascender: number; descender: number } })._font;
+  return { asc: f.ascender / 1000, desc: -f.descender / 1000 };
+}
+
+/** Largest gap stretch (as a multiple of a normal space) a justified line may take before it falls back to ragged. */
+const MAX_STRETCH = 1.7;
+
+function drawLine(doc: PDF, line: Line, x: number, y: number, lineH: number, width: number, align: string, last = true): void {
   let cx = x;
+  let extra = 0;
   if (align === "center") cx = x + (width - line.width) / 2;
   else if (align === "right") cx = x + width - line.width;
+  else if (align === "justify" && !last && line.words.length > 1) {
+    const gaps = line.words.length - 1;
+    const slack = width - line.width;
+    const normal = line.words.slice(0, -1).reduce((n, w) => n + (w.sep ? 0 : w.gap), 0) / gaps;
+    if (slack > 0 && normal > 0 && slack / gaps <= normal * MAX_STRETCH) extra = slack / gaps;
+  }
+
+  // Mixed sizes on one line share a baseline: the largest piece is centred in the line, the rest sit on its baseline.
+  const all = line.words.flatMap((w) => [...w.pieces, ...(w.sep ? [w.sep] : [])]);
+  const big = all.reduce((a, p) => (p.size > a.size ? p : a), all[0]);
+  const bigM = metrics(doc, big.font);
+  const baseline = y + Math.max(0, (lineH - big.size * 1.15) / 2) + bigM.asc * big.size;
 
   line.words.forEach((word, i) => {
     for (const p of word.pieces) {
-      drawPiece(doc, p, cx, y, lineH);
+      drawPiece(doc, p, cx, baseline - metrics(doc, p.font).asc * p.size);
       cx += p.width;
     }
     if (i < line.words.length - 1) {
       if (word.sep) {
-        drawPiece(doc, word.sep, cx, y, lineH);
+        drawPiece(doc, word.sep, cx, baseline - metrics(doc, word.sep.font).asc * word.sep.size);
         cx += word.sep.width;
       } else {
-        cx += word.gap;
+        cx += word.gap + extra;
       }
     }
   });
 }
 
-function drawPiece(doc: PDF, p: Piece, x: number, y: number, lineH: number): void {
-  const dy = Math.max(0, (lineH - p.size * 1.15) / 2);
+/** `top` is the top of the piece's own text box. */
+function drawPiece(doc: PDF, p: Piece, x: number, top: number): void {
   doc.font(p.font).fontSize(p.size).fillColor(p.color);
-  doc.text(p.text, x, y + dy, { lineBreak: false, characterSpacing: p.spacing });
+  doc.text(p.text, x, top, { lineBreak: false, characterSpacing: p.spacing });
   if (p.underline || p.link) {
     if (p.underline) {
-      const uy = y + dy + p.size * 1.02;
+      const uy = top + p.size * 1.02;
       doc.save().lineWidth(Math.max(0.4, p.size * 0.05)).strokeColor(p.color).moveTo(x, uy).lineTo(x + p.width, uy).stroke().restore();
     }
-    if (p.link) doc.link(x, y + dy, p.width, p.size * 1.15, p.link);
+    if (p.link) doc.link(x, top, p.width, p.size * 1.15, p.link);
   }
 }
 
@@ -239,6 +265,8 @@ export interface FlowOptions {
   bottom: number;
   /** Throw instead of adding a page (for the fixed sidebar). */
   noBreak?: string;
+  /** 1-based page this column starts on. Defaults to the current last page. Two columns can share pages. */
+  page?: number;
 }
 
 export class Flow {
@@ -249,6 +277,8 @@ export class Flow {
   readonly top: number;
   readonly bottom: number;
   y: number;
+  /** 1-based page this column is currently drawing on. */
+  page: number;
   private readonly noBreak?: string;
 
   constructor(o: FlowOptions) {
@@ -259,12 +289,15 @@ export class Flow {
     this.top = o.top;
     this.bottom = o.bottom;
     this.y = o.top;
+    this.page = o.page ?? Math.max(1, o.pager.count);
     this.noBreak = o.noBreak;
   }
 
+  /** Move to the next page of this column. A page another column already added is reused, not added twice. */
   newPage(): void {
     if (this.noBreak) throw new Error(`${this.noBreak} does not fit on one page`);
-    this.pager.add();
+    this.page += 1;
+    if (this.page > this.pager.count) this.pager.add();
     this.y = this.top;
   }
 
@@ -286,6 +319,7 @@ export class Flow {
       throw new Error(`Block group of ${total.toFixed(1)}pt is taller than a page`);
     }
     if (this.y + total > this.bottom + 0.01) this.newPage();
+    this.doc.switchToPage(this.page - 1);
     for (const b of blocks) {
       if (b.spacer && this.y === this.top) continue;
       b.draw(this.x, this.y);
@@ -316,7 +350,7 @@ export class Flow {
     return {
       h: lines.length * lineH,
       draw: (x, y) => {
-        lines.forEach((l, i) => drawLine(this.doc, l, x + inset, y + i * lineH, lineH, width, align));
+        lines.forEach((l, i) => drawLine(this.doc, l, x + inset, y + i * lineH, lineH, width, align, i === lines.length - 1));
       },
     };
   }
@@ -359,7 +393,10 @@ export class Flow {
           sanitize(glyph),
           style,
         );
-        drawPiece(this.doc, g, x + left, y, lineH);
+        const gm = metrics(this.doc, g.font);
+        const bm = metrics(this.doc, style.font);
+        const baseline = y + Math.max(0, (lineH - style.size * 1.15) / 2) + bm.asc * style.size;
+        drawPiece(this.doc, g, x + left, baseline - gm.asc * g.size);
         body.draw(x, y);
       },
     };

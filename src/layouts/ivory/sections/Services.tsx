@@ -1,31 +1,5 @@
+import { services } from "../content";
 import Icon from "../Icon";
-
-const services = [
-  {
-    icon: "agents",
-    title: "Multi-agent systems",
-    text: "Tiered orchestration, shared memory and multi-provider LLM fallback, shipped as real products rather than demos.",
-    to: "#work",
-  },
-  {
-    icon: "api",
-    title: "Backend & APIs",
-    text: "FastAPI services, PostgreSQL, Redis and vector stores, with Next.js front ends and sandboxed test runs.",
-    to: "#work",
-  },
-  {
-    icon: "wave",
-    title: "ML & signal research",
-    text: "Lightweight complex-domain networks, careful multi-seed evaluation, and honest reporting of where a model falls short.",
-    to: "#research",
-  },
-  {
-    icon: "chip",
-    title: "Embedded & healthcare AI",
-    text: "ESP32 voice-and-vision devices and safe-fallback assistants for maternal care, built for continuity, not diagnosis.",
-    to: "#work",
-  },
-];
 
 function Services() {
   return (

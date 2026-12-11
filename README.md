@@ -11,7 +11,7 @@ Built with React 19, TypeScript, Vite, Tailwind CSS v4 and Framer Motion. Deploy
 - Certificates grid with a lightbox, verification links and a competitions tab
 - Skills grouped by depth, a milestone timeline and a live GitHub contribution graph
 - Command palette (`Ctrl/⌘ + K`), scroll progress bar, active-section nav and section-aware tab titles
-- **Auto-generated CVs.** Four PDF styles (Signature, the full recommended one, plus Classic, Modern and Academic, each two pages), with an in-site preview, are built from the same data files as the site, so they can never drift apart
+- **Auto-generated PDFs.** Four CV styles (Signature, the full recommended one, typeset like LaTeX in black only; plus Classic, Modern and Academic, each two pages) and a **Portfolio PDF** (projects with screenshots, research, experience, certificates, working links and a QR code back to the site), with an in-site CV preview, are built from the same data files as the site, so they can never drift apart
 - **Portfolio styles.** The site currently shows one style, Ivory. Midnight, Gilded, Crimson and Ember are built and parked in `src/layouts/registry.ts` (`parkedLayouts`), and the style-switcher button hides itself while only one style is live. Move a style into `layouts` to bring it back; the switcher returns automatically once there are two or more
 - Custom 404, Open Graph preview image, sitemap and structured data
 - Self-hosted fonts and Vercel Analytics
@@ -20,8 +20,8 @@ Built with React 19, TypeScript, Vite, Tailwind CSS v4 and Framer Motion. Deploy
 
 ```bash
 npm install
-npm run dev      # also regenerates the CV PDFs
-npm run build    # type-checks, regenerates the CVs, builds to dist/
+npm run dev      # also regenerates the CV and portfolio PDFs
+npm run build    # regenerates the PDFs, type-checks, builds to dist/
 npm run lint
 ```
 
@@ -69,9 +69,15 @@ Projects without `media` render as clean text cards. Links that are not set are 
 
 Add the image as `public/certs/<id>.jpg` and a thumbnail as `public/certs/thumb/<id>.jpg`, then add an entry to `certifications.ts`. Entries without images appear in the plain "Also completed" list.
 
-### CVs
+### CVs and the portfolio PDF
 
 `scripts/generate-cv.ts` writes `public/cv/*.pdf` before every `dev` and `build`. The PDFs are generated, so they are git-ignored. The phone number appears in the CVs only and never on the website.
+
+- **Signature** (`scripts/cv/signature.ts`) uses Computer Modern (the LaTeX font, from the `computer-modern` package), justified text, small-caps headings and plain page numbers. Black only.
+- **Modern** (`scripts/cv/modern.ts`) is a black-and-white two-column resume with the photo, in Raleway and Inter. The photo is cropped from `public/ivory/portrait.webp` in `scripts/cv/assets.ts`.
+- **Portfolio** (`scripts/cv/portfolio.ts`) is the website as a document. The last page is a QR code to `profile.siteUrl`. Screenshots come from each project's `media` in `src/data/projects.ts`.
+
+Fonts and images are converted at build time (`sharp`, `@fontsource/*`, `computer-modern`, `qrcode` are dev dependencies), so nothing extra ships to the browser.
 
 ## Notes
 

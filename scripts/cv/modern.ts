@@ -1,102 +1,136 @@
 /**
- * Modern: two columns echoing the website. A dark sidebar carries identity,
- * contact, languages, skills and honors; the main column carries the summary,
- * experience, projects and education. Accent #4CC9C0 on rules and labels.
+ * Modern: a clean black-and-white two-column resume laid out after the reference template: a black tab beside a
+ * light/extra-bold name, letter-spaced role line, contact list with underlined rows at the top right, then a wide
+ * main column (summary, work experience, projects) beside a narrow column with the photo, education and skills.
+ *
+ * Fonts are Raleway (name, headings) and Inter (everything else), embedded from the @fontsource packages.
+ * It is greyscale only. Two pages at most; the second page continues both columns under a slim running header.
  */
-import { A4, Flow, createDocument, link, sectionHeading, type Block, type Built, type HeadingStyle, type PDF, type Run, type TextStyle } from "./kit.ts";
+import { A4, Flow, createDocument, link, type Block, type Built, type PDF, type Run, type TextStyle } from "./kit.ts";
+import { INTER, RALEWAY, registerModernFonts } from "./fonts.ts";
+import type { CvAssets } from "./assets.ts";
+import { certificateUrl, contactDetails, metaKeywords, proofLinks, project, taglineOf, type CvData } from "./data.ts";
 import { sanitize } from "./text.ts";
-import { contactDetails, keyNumbers, linkShown, metaKeywords, proofLinks, project, statusLabel, taglineOf, type CvData } from "./data.ts";
 
-const ACCENT = "#4CC9C0";
-/** Accent darkened for text on white so labels stay legible in print. */
-const ACCENT_INK = "#0F7F79";
-const SIDEBAR_BG = "#0A0D12";
-const SIDEBAR_TEXT = "#E6EDF3";
-const SIDEBAR_MUTED = "#9AA7B4";
-const INK = "#1B2027";
-const BODY = "#2E343C";
-const MUTED = "#4A545E";
+const INK = "#111111";
+const STRONG = "#2b2b2b";
+const BODY = "#606060";
+const SOFT = "#8a8a8a";
+const HAIR = "#cfcfcf";
 
-const SIDEBAR_W = 178;
-const SIDEBAR_PAD = 18;
-const MAIN_X = SIDEBAR_W + 26;
-const MAIN_RIGHT = 34;
-const TOP = 36;
-const BOTTOM = 34;
+const LEFT_X = 43;
+const LEFT_W = 340;
+const RIGHT_X = 412;
+const RIGHT_W = 144;
+const TOP2 = 88;
+const BOTTOM = A4.height - 32;
 
-const PROJECT_IDS = ["minime", "fbebc", "medsophia", "minilocker"];
-/** Each project opens with its summary (what it is); these are the supporting bullets (how it works), by index. */
-const PROJECT_PICKS: Record<string, number[]> = { minime: [0], fbebc: [0], medsophia: [3], minilocker: [0] };
-const MAX_EXPERIENCE_BULLETS = 3;
-/** Roles that show fewer bullets so the CV stays at two pages. */
-const EXPERIENCE_BULLET_LIMIT: Record<string, number> = { "Next Inc.": 2, "International MUN": 1, CodeAlpha: 2, "Pledge A Smile Foundation": 1 };
-/** Shown compactly (title, stack and links) so every project can be checked. */
-const MORE_PROJECT_IDS = ["focusos", "spherex-blink", "toolforge", "nancy", "meeting-loss", "xai-startup-screening"];
-/** Titles and links only. */
-const SMALL_PROJECT_IDS = ["next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
+const inter = (size: number, color = BODY, font: string = INTER.light, lineHeight = 1.45): TextStyle => ({ font, size, color, lineHeight });
 
-/** A row of tiles: big number, small caption, accent bar on top. */
-function statStrip(doc: PDF, flow: Flow, items: Array<{ value: string; label: string }>): Block {
-  const gap = 7;
-  const w = (flow.width - gap * (items.length - 1)) / items.length;
-  const h = 43;
-  return {
-    h,
-    draw: (x, y) => {
-      items.forEach((it, i) => {
-        const cx = x + i * (w + gap);
-        doc.save().rect(cx, y, w, h).fill("#F0F7F7").restore();
-        doc.save().rect(cx, y, w, 2).fill(ACCENT).restore();
-        doc.font("Helvetica-Bold").fontSize(15).fillColor(ACCENT_INK).text(sanitize(it.value), cx + 6, y + 7, { lineBreak: false });
-        doc.font("Courier").fontSize(6.1).fillColor(MUTED).text(sanitize(it.label.toUpperCase()), cx + 6, y + 26, { width: w - 10, lineGap: 1.1 });
-      });
-    },
-  };
-}
+/** Bullets per role, so the CV stays at two pages. Roles not listed show all of theirs. */
+const EXPERIENCE_BULLETS: Record<string, number> = { "Next Inc.": 3, "MedSophia Maa42": 3, "International MUN": 2, CodeAlpha: 2, "Pledge A Smile Foundation": 1 };
+/** Projects in the main column, in order. */
+const PROJECT_IDS = ["minime", "medsophia", "minilocker", "spherex-blink", "focusos", "toolforge", "nancy", "fbebc", "meeting-loss", "xai-startup-screening", "next-inc-immersive", "next-inc-website", "credit-scoring", "handwriting", "discord-uploader"];
 
-/** "Film youtu.be/abc" style items, every address clickable and underlined. */
-function linkItemsOf(links: { label: string; url: string }[], mutedColor: string, linkColor: string): Run[][] {
-  return links.map((l) => {
-    const { label, shown } = linkShown(l);
-    const base = { font: "Courier", size: 7.6 };
-    return shown
-      ? [{ text: `${label} `, ...base, color: mutedColor }, link(shown, l.url, { ...base, color: linkColor, underline: true })]
-      : [link(label, l.url, { ...base, color: linkColor, underline: true })];
-  });
-}
-
-/** The first sentence in bold ink, so the summary opens with a line a reader can take in at a glance. */
-function summaryRuns(text: string): Run[] {
-  const m = /^(.+?\.)\s+(.+)$/s.exec(text.trim());
-  return m ? [{ text: `${m[1]} `, font: "Helvetica-Bold", color: INK }, { text: m[2] }] : [{ text }];
-}
-
-/** "github  ·  film  ·  case study": short clickable labels on one line, for places where printed addresses would not fit. */
-function labelRuns(links: { label: string; url: string }[]): Run[] {
-  const base = { font: "Courier", size: 7.4 };
+/** "[github]  [film]" style labels: short, clickable, and quiet. */
+function bracketLinks(links: Array<{ label: string; url: string }>, size = 7.8): Run[] {
   const runs: Run[] = [];
   links.forEach((l, i) => {
-    if (i > 0) runs.push({ text: "  ·  ", ...base, color: MUTED });
-    runs.push(link(l.label.toLowerCase(), l.url, { ...base, color: ACCENT_INK, underline: true }));
+    if (i > 0) runs.push({ text: " ", size });
+    runs.push({ text: "[", size, color: SOFT }, link(l.label.toLowerCase(), l.url, { size, color: BODY, underline: true }), { text: "]", size, color: SOFT });
   });
   return runs;
 }
 
-const sans = (size: number, color = BODY): TextStyle => ({ font: "Helvetica", size, color, lineHeight: 1.38 });
+/** Section heading: bold letter-spaced caps, with a short rule under it ("under") or a rule running to the edge ("fill"). */
+function heading(doc: PDF, flow: Flow, label: string, o: { size?: number; rule: "under" | "fill" | "none" }): Block {
+  const size = o.size ?? 12;
+  const text = sanitize(label.toUpperCase());
+  const spacing = size >= 12 ? 1 : 0.8;
+  doc.font(o.size && o.size < 12 ? RALEWAY.semibold : RALEWAY.bold).fontSize(size);
+  const w = doc.widthOfString(text, { characterSpacing: spacing });
+  const h = Math.round(size * 1.25) + (o.rule === "under" ? 11 : 3);
+  return {
+    h,
+    draw: (x, y) => {
+      doc.font(o.size && o.size < 12 ? RALEWAY.semibold : RALEWAY.bold).fontSize(size).fillColor(INK);
+      doc.text(text, x, y, { lineBreak: false, characterSpacing: spacing });
+      if (o.rule === "under") {
+        doc.save().lineWidth(0.8).strokeColor(STRONG).moveTo(x, y + size * 1.25 + 6).lineTo(x + w + 20, y + size * 1.25 + 6).stroke().restore();
+      } else if (o.rule === "fill") {
+        const ry = y + size * 0.66;
+        doc.save().lineWidth(0.8).strokeColor(STRONG).moveTo(x + w + 9, ry).lineTo(x + flow.width, ry).stroke().restore();
+      }
+    },
+  };
+}
 
-const mainHeading: HeadingStyle = {
-  font: "Courier-Bold",
-  size: 8.5,
-  color: ACCENT_INK,
-  spacing: 1.6,
-  uppercase: true,
-  before: 12,
-  gap: 3,
-  after: 6,
-  rule: { color: ACCENT, thickness: 1 },
-};
+/** The top of page 1: black tab, name, role line, contact list and photo. Returns where the photo ends. */
+function drawHeader(doc: PDF, data: CvData, assets: CvAssets): number {
+  const { profile } = data;
+  const c = contactDetails(profile);
 
-export function buildModern(data: CvData): Built {
+  doc.save().rect(0, 64, 16, 119).fill("#000000").restore();
+
+  const words = profile.name.split(/\s+/);
+  const first = words.slice(0, -2).join(" ").toUpperCase();
+  const second = words.slice(-2).join(" ").toUpperCase();
+  doc.font(RALEWAY.light).fontSize(23).fillColor(INK).text(sanitize(first), LEFT_X, 85, { lineBreak: false, characterSpacing: 0.4 });
+  doc.font(RALEWAY.black).fontSize(27.5).fillColor(INK);
+  const secondW = doc.widthOfString(sanitize(second), { characterSpacing: 0 });
+  doc.text(sanitize(second), LEFT_X, 113, { lineBreak: false });
+
+  // Role line: letter-spaced so it spans the width of the bold name, like the template.
+  const role = sanitize((profile.title.split("·").pop() ?? profile.title).trim().toUpperCase());
+  doc.font(RALEWAY.semibold).fontSize(9.6);
+  const natural = doc.widthOfString(role);
+  const spacing = Math.min(6, Math.max(1.5, (secondW - natural) / Math.max(1, role.length - 1)));
+  doc.fillColor(STRONG).text(role, LEFT_X + 1, 151, { lineBreak: false, characterSpacing: spacing });
+
+  // Contact list: marker, then the value, with a hairline under each row but the last.
+  const rows: Array<{ mark: string; text: string; url?: string }> = [
+    { mark: "M", text: c.phone ?? "" },
+    { mark: "@", text: c.email.text, url: c.email.url },
+    { mark: "W", text: c.site.text, url: c.site.url },
+    { mark: "in", text: c.linkedin.text, url: c.linkedin.url },
+    { mark: "G", text: c.github.text, url: c.github.url },
+    { mark: "pin", text: c.location },
+  ].filter((r) => r.text);
+  const rowH = 15.4;
+  rows.forEach((r, i) => {
+    const cy = 91 + i * rowH;
+    const markX = 382;
+    if (r.mark === "pin") {
+      // Same map-pin as the website's icon sprite, drawn at 12 x 12 pt.
+      doc.save().translate(markX - 6.5, cy - 6.4).scale(0.54);
+      doc.lineWidth(1.9).strokeColor(INK).lineJoin("round").lineCap("round");
+      doc.path("M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z").stroke();
+      doc.circle(12, 9.5, 2.5).stroke();
+      doc.restore();
+    } else {
+      doc.font(RALEWAY.bold).fontSize(r.mark.length > 1 ? 8.4 : 9.6).fillColor(INK);
+      const w = doc.widthOfString(r.mark);
+      doc.text(r.mark, markX - w / 2, cy - 5.6, { lineBreak: false });
+    }
+    doc.font(INTER.light).fontSize(8.5).fillColor(STRONG);
+    doc.text(sanitize(r.text), 412, cy - 5.2, { lineBreak: false, link: r.url });
+    if (i < rows.length - 1) doc.save().lineWidth(0.6).strokeColor(STRONG).moveTo(397, cy + 7.2).lineTo(RIGHT_X + RIGHT_W, cy + 7.2).stroke().restore();
+  });
+
+  // Photo: square corners except the bottom right, as in the template.
+  const px = RIGHT_X;
+  const py = 195;
+  const pw = RIGHT_W;
+  const ph = (pw * assets.portrait.height) / assets.portrait.width;
+  const r = 17;
+  doc.save();
+  doc.moveTo(px, py).lineTo(px + pw, py).lineTo(px + pw, py + ph - r).quadraticCurveTo(px + pw, py + ph, px + pw - r, py + ph).lineTo(px, py + ph).closePath().clip();
+  doc.image(assets.portrait.data, px, py, { width: pw, height: ph });
+  doc.restore();
+  return py + ph;
+}
+
+export function buildModern(data: CvData, assets: CvAssets): Built {
   const { profile } = data;
   const built = createDocument(
     {
@@ -106,218 +140,126 @@ export function buildModern(data: CvData): Built {
       keywords: metaKeywords,
     },
     (page) => {
-      // Every page gets the dark sidebar band so continuation pages stay consistent.
+      if (page < 2) return;
+      // Continuation pages: black tab, small name, hairline.
       const { doc } = built;
-      doc.save().rect(0, 0, SIDEBAR_W, A4.height).fill(SIDEBAR_BG).restore();
-      if (page > 1) {
-        // Running header on continuation pages.
-        doc.font("Helvetica-Bold").fontSize(11).fillColor("#FFFFFF");
-        doc.text(sanitize(profile.name), SIDEBAR_PAD, TOP, { lineBreak: false });
-        doc.font("Courier-Bold").fontSize(7).fillColor(ACCENT);
-        doc.text("CURRICULUM VITAE", SIDEBAR_PAD, TOP + 16, { lineBreak: false, characterSpacing: 1.2 });
-      }
+      doc.save().rect(0, 40, 16, 40).fill("#000000").restore();
+      doc.font(RALEWAY.bold).fontSize(10).fillColor(INK).text(sanitize(profile.name.toUpperCase()), LEFT_X, 46, { lineBreak: false, characterSpacing: 1.6 });
+      doc.font(INTER.light).fontSize(7.8).fillColor(SOFT).text(sanitize(profile.title), LEFT_X, 62, { lineBreak: false });
+      doc.save().lineWidth(0.5).strokeColor(HAIR).moveTo(LEFT_X, 78).lineTo(RIGHT_X + RIGHT_W, 78).stroke().restore();
     },
   );
+  registerModernFonts(built.doc);
   built.pager.add();
+  const { doc } = built;
 
-  // ---------------- Sidebar ----------------
-  const side = new Flow({
-    doc: built.doc,
-    pager: built.pager,
-    x: SIDEBAR_PAD,
-    width: SIDEBAR_W - 2 * SIDEBAR_PAD,
-    top: TOP,
-    bottom: A4.height - BOTTOM,
-    noBreak: "Sidebar",
-  });
-  const label = (t: string): Block[] => [
-    side.spacer(13),
-    side.text(t.toUpperCase(), { font: "Courier-Bold", size: 7.5, color: ACCENT, spacing: 1.4, lineHeight: 1.2 }),
-    side.rule(ACCENT, 0.6, 2, 5),
-  ];
-  const sideText = sans(8.4, SIDEBAR_TEXT);
-  const c = contactDetails(profile);
+  const photoBottom = drawHeader(doc, data, assets);
 
-  const contactRow = (name: string, value: Run): Block[] => [
-    side.text(name.toUpperCase(), { font: "Courier-Bold", size: 6.6, color: SIDEBAR_MUTED, spacing: 1.2, lineHeight: 1.2 }),
-    side.text([value], { ...sideText, lineHeight: 1.3 }),
-    side.spacer(4.5),
-  ];
+  const left = new Flow({ doc, pager: built.pager, x: LEFT_X, width: LEFT_W, top: TOP2, bottom: BOTTOM, page: 1 });
+  const right = new Flow({ doc, pager: built.pager, x: RIGHT_X, width: RIGHT_W, top: TOP2, bottom: BOTTOM, page: 1 });
 
-  side.place(
-    side.text(profile.name, { font: "Helvetica-Bold", size: 18, color: "#FFFFFF", lineHeight: 1.18 }),
-    side.spacer(7),
-    side.text(profile.headline, { ...sans(8.6, SIDEBAR_TEXT), lineHeight: 1.4 }),
-    side.spacer(5),
-    side.text(profile.availability, { font: "Courier-Bold", size: 7, color: ACCENT, lineHeight: 1.35 }),
-  );
-  side.place(
-    ...label("Contact"),
-    ...contactRow("Location", { text: c.location }),
-    ...(c.phone ? contactRow("Phone", { text: c.phone }) : []),
-    ...contactRow("Email", link(c.email.text, c.email.url)),
-    ...contactRow("LinkedIn", link(c.linkedin.text, c.linkedin.url)),
-    ...contactRow("GitHub", link(c.github.text, c.github.url)),
-    ...contactRow("Web", link(c.site.text, c.site.url)),
-  );
-  side.place(
-    ...label("Languages"),
-    ...profile.languages.flatMap((l) => [
-      side.text([{ text: l.name, font: "Helvetica-Bold" }, { text: `  ${l.level}`, color: SIDEBAR_MUTED }], sideText),
-    ]),
-  );
-  for (const tier of data.skills) {
-    side.place(
-      ...label(tier.label),
-      side.items(
-        tier.items.map((it) => [{ text: it }]),
-        { text: "  ·  ", color: ACCENT, font: "Helvetica-Bold" },
-        { ...sideText, lineHeight: 1.5 },
-      ),
-    );
-  }
-  side.place(
-    ...label("Honors"),
-    ...data.honors.flatMap((h) => [
-      side.text([h.url ? link(h.name, h.url, { color: SIDEBAR_TEXT, underline: true }) : { text: h.name }], { ...sideText, lineHeight: 1.32 }),
-      side.text(h.year, { font: "Courier-Bold", size: 7, color: ACCENT, lineHeight: 1.4 }),
-      side.spacer(5),
-    ]),
+  // ---------------- Left column ----------------
+  left.y = 199;
+  const summary = left.text(profile.summary, inter(8.5, BODY, INTER.light, 1.5), { inset: 12 });
+  left.place(
+    heading(doc, left, "Summary", { rule: "none" }),
+    left.spacer(8),
+    {
+      h: summary.h,
+      draw: (x, y) => {
+        doc.save().lineWidth(0.8).strokeColor(SOFT).moveTo(x + 2, y + 1).lineTo(x + 2, y + summary.h - 1).stroke().restore();
+        summary.draw(x, y);
+      },
+    },
   );
 
-  // ---------------- Main column ----------------
-  const main = new Flow({
-    doc: built.doc,
-    pager: built.pager,
-    x: MAIN_X,
-    width: A4.width - MAIN_X - MAIN_RIGHT,
-    top: TOP,
-    bottom: A4.height - BOTTOM,
-  });
-  const body = sans(8.8);
-  const meta: TextStyle = { font: "Helvetica", size: 8, color: MUTED, lineHeight: 1.35 };
-  const mono: TextStyle = { font: "Courier", size: 7.6, color: MUTED, lineHeight: 1.35 };
-  const itemTitle: TextStyle = { font: "Helvetica-Bold", size: 10, color: INK, lineHeight: 1.3 };
-
-  main.place(
-    main.text("Summary".toUpperCase(), { font: "Courier-Bold", size: 8.5, color: ACCENT_INK, spacing: 1.6, lineHeight: 1.15 }),
-    main.rule(ACCENT, 1, 3, 6),
-    main.text(summaryRuns(profile.summary), { ...body, size: 9.2, lineHeight: 1.45 }),
-    main.spacer(8),
-    statStrip(built.doc, main, keyNumbers()),
-  );
-
-  // Experience
-  main.hold(...sectionHeading(main, "Experience", mainHeading));
+  left.hold(left.spacer(22), heading(doc, left, "Work Experience", { rule: "under" }), left.spacer(10));
   data.experience.forEach((e, i) => {
-    const n = Math.min(EXPERIENCE_BULLET_LIMIT[e.org] ?? MAX_EXPERIENCE_BULLETS, e.bullets.length);
-    const bullets = e.bullets.slice(0, n).map((b) => main.bullet(b, body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }));
-    const org: Run[] = [
-      e.orgUrl ? link(e.org, e.orgUrl, { font: "Helvetica-Bold", color: BODY }) : { text: e.org, font: "Helvetica-Bold", color: BODY },
-      { text: `  ·  ${e.location}` },
-    ];
-    main.placeKeep(
+    const n = Math.min(EXPERIENCE_BULLETS[e.org] ?? e.bullets.length, e.bullets.length);
+    const bullets = e.bullets.slice(0, n).map((b) => left.bullet(b, inter(8.2, BODY, INTER.light, 1.5), { glyph: "•", indent: 9, left: 2, glyphColor: SOFT }));
+    const org: Run = e.orgUrl ? link(e.org, e.orgUrl, { font: INTER.medium, color: STRONG }) : { text: e.org, font: INTER.medium, color: STRONG };
+    left.placeKeep(
       [
-        ...(i > 0 ? [main.spacer(8)] : []),
-        main.text(e.role, itemTitle),
-        main.dateLine(org, [{ text: e.dateRange }], meta, mono),
-        main.spacer(2.5),
+        ...(i > 0 ? [left.spacer(15)] : []),
+        left.text(e.role.toUpperCase(), { font: RALEWAY.semibold, size: 10.2, color: STRONG, spacing: 0.35, lineHeight: 1.3 }),
+        left.text([org, { text: "  |  ", color: SOFT }, { text: e.dateRange }], { font: INTER.regular, size: 9, color: STRONG, lineHeight: 1.45 }),
+        left.spacer(5),
         bullets[0],
       ],
       [
         ...bullets.slice(1),
-        ...(e.links?.length && e.org !== "MedSophia Maa42" ? [main.spacer(2), main.items(linkItemsOf(e.links, MUTED, ACCENT_INK), { text: "   ", font: "Courier", size: 7.6 }, mono)] : []),
+        ...(e.links?.length ? [left.spacer(3), left.text(bracketLinks(e.links.map((l) => ({ label: l.label, url: l.url }))), inter(7.8, BODY, INTER.light, 1.5), { inset: 11 })] : []),
       ],
     );
   });
 
-  // Projects
-  main.hold(...sectionHeading(main, "Projects", mainHeading));
+  left.hold(left.spacer(22), heading(doc, left, "Projects", { size: 11, rule: "none" }), left.spacer(7));
   PROJECT_IDS.forEach((id, i) => {
     const p = project(id);
-    const bullets = (PROJECT_PICKS[id] ?? [0]).map((k) =>
-      main.bullet(p.bullets[k], body, { glyph: "–", glyphColor: ACCENT_INK, glyphFont: "Helvetica-Bold" }),
-    );
-    const status = statusLabel(p.status);
-    const links = proofLinks(p);
-    main.placeKeep(
-      [
-        ...(i > 0 ? [main.spacer(8)] : []),
-        main.dateLine(
-          [proofLinks(p)[0] ? link(p.title, proofLinks(p)[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK }],
-          status ? [{ text: status.toUpperCase(), spacing: 0.8 }] : [],
-          itemTitle,
-          { ...mono, size: 6.8, font: "Courier-Bold" },
-        ),
-        main.text([p.stack, p.team].filter(Boolean).join("  |  "), meta),
-        main.spacer(2.5),
-        main.text(p.summary, body),
-        main.spacer(2),
-        bullets[0],
-      ],
-      [
-        ...bullets.slice(1),
-        ...(links.length ? [main.spacer(2), main.text(labelRuns(links), mono)] : []),
-      ],
-    );
-  });
-
-  // More projects: what each is, with its links as short clickable labels.
-  main.place(main.spacer(9), main.text("MORE PROJECTS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }), main.spacer(3));
-  MORE_PROJECT_IDS.forEach((id, i) => {
-    const p = project(id);
-    const links = proofLinks(p);
     const tag = taglineOf(p).replace(/\.+$/, "");
     const runs: Run[] = [
-      links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK },
-      ...(p.team ? [{ text: ` (${p.team})`, color: MUTED }] : []),
-      { text: `. ${tag}${/[?!]$/.test(tag) ? "" : "."} ` },
+      { text: `${p.title.split(/[:&]/)[0].trim()}: `, font: INTER.medium, color: STRONG },
+      { text: `${tag}${/[?!]$/.test(tag) ? "" : "."} ` },
+      ...bracketLinks(proofLinks(p)),
     ];
-    links.forEach((l, k) => {
-      if (k > 0) runs.push({ text: ", ", color: MUTED });
-      else runs.push({ text: "[", color: MUTED });
-      runs.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
-    });
-    if (links.length) runs.push({ text: "]", color: MUTED });
-    main.place(...(i > 0 ? [main.spacer(3.5)] : []), main.text(runs, { ...body, size: 8.4, lineHeight: 1.4 }));
+    left.place(...(i > 0 ? [left.spacer(4.5)] : []), left.text(runs, inter(8.2, BODY, INTER.light, 1.45), { inset: 2 }));
   });
 
-  // Smaller builds: titles and links only.
-  const smallRuns: Run[] = [];
-  SMALL_PROJECT_IDS.forEach((id, i) => {
-    const p = project(id);
-    const links = proofLinks(p);
-    if (i > 0) smallRuns.push({ text: "   ·   " });
-    smallRuns.push(links[0] ? link(p.title, links[0].url, { font: "Helvetica-Bold", color: INK, underline: true }) : { text: p.title, font: "Helvetica-Bold", color: INK });
-    smallRuns.push({ text: " (", color: MUTED });
-    links.forEach((l, k) => {
-      if (k > 0) smallRuns.push({ text: ", ", color: MUTED });
-      smallRuns.push(link(l.label.toLowerCase(), l.url, { color: ACCENT_INK, underline: true }));
-    });
-    smallRuns.push({ text: ")", color: MUTED });
-  });
-  main.place(
-    main.spacer(8),
-    main.text("SMALLER BUILDS", { font: "Courier-Bold", size: 7.4, color: ACCENT_INK, spacing: 1.2, lineHeight: 1.3 }),
-    main.spacer(2),
-    main.text(smallRuns, { ...body, size: 8.4, lineHeight: 1.5 }),
-  );
-
-  // Education
-  main.hold(...sectionHeading(main, "Education", mainHeading));
+  // ---------------- Right column ----------------
+  right.y = photoBottom + 22;
+  right.hold(heading(doc, right, "Education", { rule: "fill" }), right.spacer(8));
   data.education.forEach((e, i) => {
-    main.place(
-      ...(i > 0 ? [main.spacer(7)] : []),
-      main.text(e.degree, itemTitle),
-      main.dateLine(
-        [e.url ? link(e.institution, e.url, { color: BODY, underline: true }) : { text: e.institution }, { text: `  ·  ${e.location}` }],
-        [{ text: e.dateRange }],
-        meta,
-        mono,
-      ),
+    right.place(
+      ...(i > 0 ? [right.spacer(9)] : []),
+      right.text(e.degree.replace(/^B\.Sc\. in /, "B.Sc. in\n").split("\n").join(" "), inter(8.6, STRONG, INTER.semibold, 1.35)),
+      right.spacer(2),
+      right.text(e.url ? [link(e.institution, e.url, { color: BODY })] : e.institution, inter(8.3, BODY, INTER.light, 1.4)),
+      right.text(e.dateRange, inter(7.8, SOFT, INTER.light, 1.5)),
     );
   });
 
-  built.doc.end();
+  right.hold(right.spacer(16), heading(doc, right, "Skills", { rule: "fill" }), right.spacer(8));
+  data.skills.forEach((tier, i) => {
+    right.placeKeep(
+      [
+        ...(i > 0 ? [right.spacer(7)] : []),
+        right.text(tier.label, inter(9.2, STRONG, INTER.medium, 1.4)),
+        right.spacer(3),
+        right.bullet(tier.items[0], inter(8.1, BODY, INTER.light, 1.33), { glyph: "•", indent: 9, left: 2, glyphColor: SOFT }),
+      ],
+      tier.items.slice(1).map((it) => right.bullet(it, inter(8.1, BODY, INTER.light, 1.33), { glyph: "•", indent: 9, left: 2, glyphColor: SOFT })),
+    );
+  });
+  right.placeKeep(
+    [right.spacer(7), right.text("Languages", inter(9.2, STRONG, INTER.medium, 1.4)), right.spacer(3)],
+    profile.languages.map((l) => right.bullet(`${l.name}: ${l.level}`, inter(8.1, BODY, INTER.light, 1.33), { glyph: "•", indent: 9, left: 2, glyphColor: SOFT })),
+  );
+
+  right.hold(right.spacer(16), heading(doc, right, "Research", { rule: "fill" }), right.spacer(8));
+  data.research.forEach((r, i) => {
+    const access = r.links?.find((l) => l.kind === "paper") ?? r.links?.find((l) => l.kind === "mail");
+    right.place(
+      ...(i > 0 ? [right.spacer(8)] : []),
+      right.text(r.title.split(":")[0], inter(8.5, STRONG, INTER.semibold, 1.35)),
+      right.text(`${r.venue ?? ""}${r.venue ? ". " : ""}${r.statusNote}`, inter(7.9, BODY, INTER.light, 1.45)),
+      ...(access ? [right.text(bracketLinks([{ label: access.kind === "mail" ? "request manuscript" : "paper", url: access.url }]), inter(7.8))] : []),
+    );
+  });
+
+  right.hold(right.spacer(16), heading(doc, right, "Honors", { rule: "fill" }), right.spacer(8));
+  data.honors.forEach((h, i) => {
+    const name: Run = h.url ? link(h.name, h.url, { color: STRONG }) : { text: h.name, color: STRONG };
+    right.place(...(i > 0 ? [right.spacer(5)] : []), right.text([name, { text: `  ${h.year}`, color: SOFT, font: INTER.light, size: 7.4 }], inter(8, STRONG, INTER.medium, 1.4)));
+  });
+
+  const creds = data.certifications.filter((x) => x.category === "credential");
+  right.hold(right.spacer(16), heading(doc, right, "Certifications", { rule: "fill" }), right.spacer(8));
+  creds.forEach((x, i) => {
+    const url = certificateUrl(x);
+    const name: Run = url ? link(x.name, url, { color: STRONG, underline: true }) : { text: x.name, color: STRONG };
+    right.place(...(i > 0 ? [right.spacer(3)] : []), right.text([name, { text: `  ${[x.issuer, x.year].filter(Boolean).join(", ")}`, color: SOFT, font: INTER.light, size: 7.4 }], inter(7.9, STRONG, INTER.medium, 1.38)));
+  });
+
+  doc.end();
   return built;
 }

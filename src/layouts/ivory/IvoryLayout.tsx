@@ -2,6 +2,7 @@ import "@fontsource-variable/cormorant-garamond";
 import "@fontsource-variable/cormorant-garamond/wght-italic.css";
 import "@fontsource-variable/dm-sans";
 import "@fontsource/pinyon-script";
+import "@fontsource/cookie";
 import "./ivory.css";
 import { useEffect, useRef } from "react";
 import { profile } from "../../data/profile";

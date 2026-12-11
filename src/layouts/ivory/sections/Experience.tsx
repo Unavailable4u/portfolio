@@ -1,4 +1,4 @@
-import ExperienceLinks from "../../../components/ExperienceLinks";
+import ExperienceIconLinks from "../ExperienceIconLinks";
 import { experience } from "../../../data/experience";
 import { linkProps } from "../content";
 
@@ -35,7 +35,7 @@ function Experience() {
                   <li key={text}>{text}</li>
                 ))}
               </ul>
-              <ExperienceLinks links={role.links} />
+              <ExperienceIconLinks links={role.links} />
             </article>
           ))}
         </div>

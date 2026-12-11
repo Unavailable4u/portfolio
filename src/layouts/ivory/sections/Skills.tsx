@@ -22,7 +22,7 @@ function Skills() {
               <ul>
                 {tier.items.map((item) => (
                   <li key={item}>
-                    <SkillLabel name={item} />
+                    <SkillLabel name={item} colored />
                   </li>
                 ))}
               </ul>

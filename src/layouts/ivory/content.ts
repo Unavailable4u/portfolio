@@ -3,7 +3,7 @@ import { experience } from "../../data/experience";
 import { profile } from "../../data/profile";
 import { projects } from "../../data/projects";
 import { research } from "../../data/research";
-import type { ProjectItem, ProjectLink, ProjectStatus, ResearchStatus } from "../../types";
+import type { ProjectItem, ProjectLink, ProjectStat, ProjectStatus, ResearchStatus } from "../../types";
 
 // Facts (links, status, stats, dates, authors, skills, certificates) come from src/data/.
 // This file only holds what is specific to the Ivory design: short card copy, photo paths,
@@ -65,6 +65,35 @@ export const facts = [
   { icon: "cap", label: "Studying", value: `ETE at RUET, ${(education[0]?.dateRange ?? "").replace(/\s*–\s*/g, "–")}` },
   { icon: "team", label: "Teams", value: `${cofounded} co-founded` },
   { icon: "send", label: "Availability", value: profile.availability },
+];
+
+/* ── Services ───────────────────────────────────────────────────── */
+
+export const services = [
+  {
+    icon: "agents",
+    title: "Multi-agent systems",
+    text: "Tiered orchestration, shared memory and multi-provider LLM fallback, shipped as real products rather than demos.",
+    to: "#work",
+  },
+  {
+    icon: "api",
+    title: "Backend & APIs",
+    text: "FastAPI services, PostgreSQL, Redis and vector stores, with Next.js front ends and sandboxed test runs.",
+    to: "#work",
+  },
+  {
+    icon: "wave",
+    title: "ML & signal research",
+    text: "Lightweight complex-domain networks, careful multi-seed evaluation, and honest reporting of where a model falls short.",
+    to: "#research",
+  },
+  {
+    icon: "chip",
+    title: "Embedded & healthcare AI",
+    text: "ESP32 voice-and-vision devices and safe-fallback assistants for maternal care, built for continuity, not diagnosis.",
+    to: "#work",
+  },
 ];
 
 /* ── Projects ───────────────────────────────────────────────────── */
@@ -184,3 +213,76 @@ export const skillTitles: Record<string, string> = {
   "Working knowledge": "Comfortable with",
   "Familiar with": "Learning & exploring",
 };
+
+/** Everything one research card shows, whether it comes from a paper or from an ongoing research repository. */
+export interface ResearchCard {
+  id: string;
+  kind: "paper" | "ongoing";
+  /** Small line above the title: where the paper lives, or "Ongoing research". */
+  eyebrow: string;
+  status: string;
+  title: string;
+  authors?: string[];
+  highlightAuthor?: string;
+  affiliation?: string;
+  /** Technology line for ongoing research, shown where papers show their authors. */
+  stack?: string;
+  summary: string[];
+  /** Further points from the repository: how it works, what has been found. */
+  highlights: string[];
+  stats: ProjectStat[];
+  keywords: string[];
+  /** One line next to the buttons. */
+  note: string;
+  code?: ProjectLink;
+  main?: { link: ProjectLink; cta: string };
+}
+
+/** Papers first (they have a venue and authors), then research that has no paper yet. Details come from the repositories. */
+export const researchCards: ResearchCard[] = [
+  ...research.map((paper): ResearchCard => {
+    const repo = paper.projectId ? projects.find((p) => p.id === paper.projectId) : undefined;
+    const mail = paper.links?.find((l) => l.kind === "mail");
+    const paperLink = paper.links?.find((l) => l.kind === "paper");
+    // Papers under review are shared by email; public preprints link straight to the paper.
+    const main = mail
+      ? { link: mail, cta: "Request manuscript" }
+      : paperLink
+        ? { link: paperLink, cta: paperLink.label }
+        : undefined;
+    return {
+      id: paper.id,
+      kind: "paper",
+      eyebrow: paper.venue ?? "Research paper",
+      status: researchStatusLabel[paper.status],
+      title: paper.title,
+      authors: paper.authors,
+      highlightAuthor: paper.highlightAuthor,
+      affiliation: paper.affiliation,
+      summary: sentences(paper.summary),
+      highlights: repo?.bullets ?? [],
+      stats: paper.stats.length > 0 ? paper.stats : (repo?.stats ?? []),
+      keywords: paper.keywords,
+      note: mail ? "Manuscript available on request while under review." : paper.statusNote,
+      code: paper.links?.find((l) => l.kind === "github"),
+      main,
+    };
+  }),
+  ...ongoingResearch.map((item): ResearchCard => {
+    const repo = item.links?.find((l) => l.kind === "github") ?? item.links?.[0];
+    return {
+      id: item.id,
+      kind: "ongoing",
+      eyebrow: "Ongoing research",
+      status: researchNoteOf(item),
+      title: titleOf(item),
+      stack: item.stack,
+      summary: sentences(item.summary),
+      highlights: item.bullets,
+      stats: item.stats ?? [],
+      keywords: item.tags.filter((t) => t !== "Research"),
+      note: "Open repository with the plan, decisions and results.",
+      main: repo ? { link: repo, cta: "View repository" } : undefined,
+    };
+  }),
+];
